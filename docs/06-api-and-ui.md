@@ -33,7 +33,7 @@ Examples:
 
 1. Request list: fictional banner, mock/live label, status, gaps, last update; filters with keyboard labels.
 2. Request workspace: distinct received/service/effective dates; source availability; generate button; progress/failure state.
-3. Packet workspace: statement beside cited excerpt; visible version and date; gaps and owners; editable analyst notes clearly distinguished from model text.
+3. Packet workspace: statement beside cited excerpt; visible version and date; gaps and owners; excluded records with reasons; editable analyst notes clearly distinguished from model text.
 4. Review view: submitted snapshot; partial/completeness label; return reason; review acknowledgement explicitly unrelated to claim approval.
 5. History view: revisions and audit summary, with permissions preserved.
 

@@ -6,7 +6,7 @@ Help an analyst assemble a checkable evidence packet for a request, make missing
 
 ## Scope
 
-Required: seeded synthetic requests and policy documents; team-scoped access; deterministic policy selection; source excerpts; evidence packet drafting; visible gaps; reviewer return/correction; audit events; mock provider; reproducible tests and local run instructions.
+Required: seeded synthetic requests and policy documents; team-scoped access; deterministic policy selection; source excerpts; evidence packet drafting; visible gaps; excluded records with reasons; reviewer return/correction; audit events; mock provider; reproducible tests and local run instructions.
 
 Optional after the core works: a live Claude adapter; a simulated follow-up action with approval; external evaluation/telemetry integrations; a hosted reference deployment after owner decisions.
 
@@ -26,6 +26,16 @@ Local mock identity is a development harness only. Hosted access needs real auth
 J1: Nina opens an authorised request, inspects sources, generates a draft, verifies claims/excerpts, and submits a revision. The reviewer can inspect the exact source snapshot used.
 J2: A service date or source is missing. The packet lists the gap, responsible role, and next step. It never invents a value. A partial packet may be submitted with explicitly acknowledged unresolved gaps; the reviewer sees it as partial.
 J3: The reviewer returns a packet with a specific reason. Nina creates a new revision, preserves the original, changes only supported content, and resubmits. Review acknowledgement means packet review completed; it is not claim approval.
+
+## Excluded records
+
+An analyst sometimes needs to show why a record was left out. The packet lists each considered record that was excluded, with its source ID, version, reason, and who or what excluded it.
+
+- The policy rule records its own exclusions, for example "effective after the service date".
+- An analyst must give a reason when excluding a record by hand.
+- Excluding a required record leaves its gap open. It never makes a packet COMPLETE.
+- The list covers only records the analyst is permitted to see. It must not reveal that a restricted record exists.
+- Exclusions belong to the packet revision and are frozen when it is submitted.
 
 ## State model
 
@@ -55,5 +65,6 @@ Submission requires analyst permission, valid revision, valid citations, and exp
 | AC12 | Mock-mode setup | Works without model credentials; no provider network traffic |
 | AC13 | Live-mode failure | Clearly live failure; never silently relabelled as mock success |
 | AC14 | Export | Same permission checks as view; safe attachment and source snapshot |
+| AC15 | Record excluded from a packet | Reason, source version and actor visible to the reviewer; required gap stays open; no restricted record revealed |
 
 These are project criteria, not universal industry thresholds. Record evidence for each in the release scorecard.

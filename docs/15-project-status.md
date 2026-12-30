@@ -7,6 +7,10 @@ Current state: SPECIFICATION READY; APPLICATION NOT IMPLEMENTED.
 
 A Markdown instruction pack aligned to the approved book contents and the first two drafted chapters. Requirements, fictional fixtures, architecture, acceptance criteria and implementation milestones are specified. The pack's Markdown links and required file inventory were checked during preparation.
 
+The Chapter 1 exercise is in `chapters/ch01`, with an issue form in `.github/ISSUE_TEMPLATE`. No reader has tried it yet. See the [author handoff](author-handoffs/ch01.md).
+
+The specification now covers excluded records (AC15 and SYN-017), based on Nina's request in Chapter 1. This is not implemented.
+
 ## What does not yet exist
 
 No application source, tested dependency lock, seeded database, passing application tests, live provider integration, release tag, hosted demo or measured performance is supplied by this pack.

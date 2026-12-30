@@ -1,0 +1,32 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="role-map" name="Role map">
+    <mxGraphModel dx="1000" dy="700" grid="1" gridSize="10" page="1" pageWidth="1000" pageHeight="650" background="#FFFFFF">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="nina" value="&lt;b&gt;Analyst: Nina&lt;/b&gt;&lt;br&gt;Shows how the work is done" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;fontColor=#17212B;fillColor=#D9E9F3;strokeColor=#34495E;" vertex="1" parent="1"><mxGeometry x="40" y="130" width="230" height="60" as="geometry"/></mxCell>
+        <mxCell id="sponsor" value="&lt;b&gt;Sponsor: operations manager&lt;/b&gt;&lt;br&gt;Decides on time and funding" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;fontColor=#17212B;fillColor=#D9E9F3;strokeColor=#34495E;" vertex="1" parent="1"><mxGeometry x="40" y="220" width="230" height="60" as="geometry"/></mxCell>
+        <mxCell id="tech" value="&lt;b&gt;Technology lead&lt;/b&gt;&lt;br&gt;Finds the source-system owners" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;fontColor=#17212B;fillColor=#D9E9F3;strokeColor=#34495E;" vertex="1" parent="1"><mxGeometry x="40" y="310" width="230" height="60" as="geometry"/></mxCell>
+        <mxCell id="sec" value="&lt;b&gt;Security lead&lt;/b&gt;&lt;br&gt;Reviews how data is used" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;fontColor=#17212B;fillColor=#D9E9F3;strokeColor=#34495E;" vertex="1" parent="1"><mxGeometry x="40" y="400" width="230" height="60" as="geometry"/></mxCell>
+        <mxCell id="arjun" value="&lt;b&gt;FDE: Arjun&lt;/b&gt;&lt;br&gt;Builds, tests, records limits, and follows up open questions" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;fontColor=#17212B;fillColor=#DBEEE2;strokeColor=#34495E;" vertex="1" parent="1"><mxGeometry x="370" y="250" width="220" height="90" as="geometry"/></mxCell>
+        <mxCell id="rev" value="&lt;b&gt;Reviewer&lt;/b&gt;&lt;br&gt;Decides the review" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;fontColor=#17212B;fillColor=#FFEED2;strokeColor=#8A5A00;dashed=1;" vertex="1" parent="1"><mxGeometry x="690" y="40" width="240" height="60" as="geometry"/></mxCell>
+        <mxCell id="src" value="&lt;b&gt;Source owner&lt;/b&gt;&lt;br&gt;Confirms fields and meaning" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;fontColor=#17212B;fillColor=#FFEED2;strokeColor=#8A5A00;dashed=1;" vertex="1" parent="1"><mxGeometry x="690" y="130" width="240" height="60" as="geometry"/></mxCell>
+        <mxCell id="data" value="&lt;b&gt;Data owner&lt;/b&gt;&lt;br&gt;Decides permitted data use" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;fontColor=#17212B;fillColor=#FFEED2;strokeColor=#8A5A00;dashed=1;" vertex="1" parent="1"><mxGeometry x="690" y="220" width="240" height="60" as="geometry"/></mxCell>
+        <mxCell id="pol" value="&lt;b&gt;Policy owner&lt;/b&gt;&lt;br&gt;Decides which version applies" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;fontColor=#17212B;fillColor=#FFEED2;strokeColor=#8A5A00;dashed=1;" vertex="1" parent="1"><mxGeometry x="690" y="310" width="240" height="60" as="geometry"/></mxCell>
+        <mxCell id="sup" value="&lt;b&gt;Support owner&lt;/b&gt;&lt;br&gt;Responds to failures after launch" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;fontColor=#17212B;fillColor=#FFEED2;strokeColor=#8A5A00;dashed=1;" vertex="1" parent="1"><mxGeometry x="690" y="400" width="240" height="60" as="geometry"/></mxCell>
+        <mxCell id="rel" value="&lt;b&gt;Release approver&lt;/b&gt;&lt;br&gt;Decides when users get access" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;fontColor=#17212B;fillColor=#FFEED2;strokeColor=#8A5A00;dashed=1;" vertex="1" parent="1"><mxGeometry x="690" y="490" width="240" height="60" as="geometry"/></mxCell>
+        <mxCell id="e-nina-arjun" style="html=1;endArrow=none;strokeColor=#34495E;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="nina" target="arjun"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e-sponsor-arjun" style="html=1;endArrow=none;strokeColor=#34495E;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="sponsor" target="arjun"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e-tech-arjun" style="html=1;endArrow=none;strokeColor=#34495E;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="tech" target="arjun"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e-sec-arjun" style="html=1;endArrow=none;strokeColor=#34495E;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="sec" target="arjun"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e-arjun-rev" style="html=1;endArrow=none;strokeColor=#34495E;exitX=1;exitY=0.5;entryX=0;entryY=0.5;dashed=1;" edge="1" parent="1" source="arjun" target="rev"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e-arjun-src" style="html=1;endArrow=none;strokeColor=#34495E;exitX=1;exitY=0.5;entryX=0;entryY=0.5;dashed=1;" edge="1" parent="1" source="arjun" target="src"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e-arjun-data" style="html=1;endArrow=none;strokeColor=#34495E;exitX=1;exitY=0.5;entryX=0;entryY=0.5;dashed=1;" edge="1" parent="1" source="arjun" target="data"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e-arjun-pol" style="html=1;endArrow=none;strokeColor=#34495E;exitX=1;exitY=0.5;entryX=0;entryY=0.5;dashed=1;" edge="1" parent="1" source="arjun" target="pol"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e-arjun-sup" style="html=1;endArrow=none;strokeColor=#34495E;exitX=1;exitY=0.5;entryX=0;entryY=0.5;dashed=1;" edge="1" parent="1" source="arjun" target="sup"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e-arjun-rel" style="html=1;endArrow=none;strokeColor=#34495E;exitX=1;exitY=0.5;entryX=0;entryY=0.5;dashed=1;" edge="1" parent="1" source="arjun" target="rel"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="note" value="Dashed boxes: the person is not confirmed yet. Fictional teaching example." style="text;html=1;whiteSpace=wrap;align=left;fontSize=12;fontColor=#17212B;" vertex="1" parent="1"><mxGeometry x="40" y="580" width="600" height="30" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -11,7 +11,8 @@ Every file must identify itself as synthetic. Use invented case IDs, roles, and 
 | Source | source_id, team_id, source_type, version, content, content_hash, created_at, availability |
 | PolicyVersion | policy_id, version, request_type, effective_from, effective_to_exclusive nullable, source_id, status |
 | EvidenceLink | request_id, source_id, excerpt_id, exact excerpt, source_version, content_hash |
-| PacketRevision | packet_id, revision, request_id, lifecycle, completeness, claims, gaps, source_snapshot, created_by, timestamp |
+| PacketRevision | packet_id, revision, request_id, lifecycle, completeness, claims, gaps, exclusions, source_snapshot, created_by, timestamp |
+| EvidenceExclusion | packet_id, revision, source_id, source_version, reason_code, reason_text, excluded_by RULE or principal_id, timestamp |
 | Review | packet_id, revision, reviewer_id, outcome REVIEWED/RETURNED, reason, timestamp |
 | AuditEvent | event_id, actor_id, team_id, resource_id, event_type, result, timestamp, trace_id; no raw source content |
 | GenerationAttempt | attempt_id, request_id, mode, status, config_version, usage nullable, failure_code nullable |
@@ -49,6 +50,7 @@ Use short source documents with stable numbered passages, for example `POL-EVID-
 | SYN-014 | Two clients edit same revision | Stale client receives conflict |
 | SYN-015 | Source changes after draft generation | Snapshot retained; UI flags newer source; regeneration explicit |
 | SYN-016 | Model timeout or rate limit | Bounded retry; failure and next step; no mock substitution |
+| SYN-017 | Team A; analyst excludes an intake record that belongs to a different Team A request | Reason, version and analyst shown to reviewer; required intake gap stays open; packet PARTIAL |
 
 Build at least these scenarios plus development variations. Hold out separately labelled variants for evaluation; do not tune prompts against held-out labels. The coding assistant can see specification examples, so do not claim that assistant-authored hidden cases are independent external validation. Ask a human maintainer to author/review additional holdouts before publication.
 

@@ -6,7 +6,7 @@ No application is implemented by this pack. Claude Code should build, test, and 
 |---|---|---|
 | M0 — Foundation | Inspect environment; create package layout, lockfile, safe config, lint/type/test tooling, README commands, ADRs; preserve pack | Fresh environment can install pinned dependencies; tests collect; no secrets tracked |
 | M1 — Sources | PostgreSQL migrations, synthetic seeds, entities, deterministic policy selector, source connector; docs-only Ch1–3 artefacts | Seed twice without duplicates; boundary/missing/conflict cases pass; source hashes stable |
-| M2 — Workflow | Auth-scoped service/API, packet/revision lifecycle, gap rules, review return, audit, concurrency/idempotency | AC02–04, AC07–08, AC10–11 verified against real test DB |
+| M2 — Workflow | Auth-scoped service/API, packet/revision lifecycle, gap rules, review return, audit, concurrency/idempotency | AC02–04, AC07–08, AC10–11, AC15 verified against real test DB |
 | M3 — Useful mock app | Deterministic provider, validation, accessible UI, citations, export, errors | J1–J3 demonstrated end-to-end; mock mode has no provider calls; AC01,05–06,12,14 |
 | M4 — Evaluation and boundaries | Full negative suite, held-out variant runner, scorecard, threat model, screenshot/diagram evidence | All hard gates pass; evidence files tied to actual commit/config; no fabricated semantic scores |
 | M5 — Optional live adapter | Verified SDK/model config, budgets/timeouts, opt-in live runner, clear mode labels | Mock remains passing; live contract tests; live trial only if authorised; AC13 and SYN-016 failure fixture |

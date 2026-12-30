@@ -1,0 +1,53 @@
+name: Investigation task
+description: Record an open question, its owner, and what will answer it.
+body:
+  - type: markdown
+    attributes:
+      value: Use invented information only. Do not include real customer, patient, or employer details.
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it matters
+      description: What could go wrong if this stays unanswered?
+    validations:
+      required: true
+  - type: input
+    id: owner
+    attributes:
+      label: Owner
+      description: Who keeps this task moving?
+    validations:
+      required: true
+  - type: input
+    id: answer
+    attributes:
+      label: Who can answer
+      description: Who has the knowledge or authority? Write "Unknown" if you still need to find out.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence needed
+      description: What would answer the question?
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      description: What will be known or recorded? Holding a meeting is not enough.
+    validations:
+      required: true
+  - type: textarea
+    id: dependency
+    attributes:
+      label: Dependency
+      description: What must happen first?
+  - type: checkboxes
+    id: synthetic
+    attributes:
+      label: Data check
+      options:
+        - label: This issue contains no real customer, patient, or employer information.
+          required: true
