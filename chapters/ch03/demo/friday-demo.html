@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Friday demo: evidence packet</title>
+<!--
+  Chapter 3 teaching demo. All records are invented.
+  This page has no server, storage, source connection, or AI model.
+  The content is prepared in advance. No permission, matching, or policy check runs here.
+-->
+<style>
+  :root { --ink:#17212b; --muted:#4a5a68; --line:#c9d3db; --blue:#1f5f85; --gap:#8a5a00; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.5 "Segoe UI",system-ui,sans-serif; color:var(--ink); background:#f3f6f8; }
+  .banner { background:#ffeed2; border-bottom:2px solid var(--gap); padding:10px 24px; }
+  header, main { max-width:1120px; margin:0 auto; padding:0 24px; }
+  header { display:flex; flex-wrap:wrap; gap:12px 32px; align-items:end; justify-content:space-between; padding-top:20px; }
+  h1 { font-size:24px; margin:0; } h2 { font-size:20px; margin:0; } h3 { font-size:16px; margin:0 0 8px; }
+  .choices { display:flex; flex-wrap:wrap; gap:8px 24px; padding:16px 0; }
+  .group { display:flex; gap:8px; align-items:center; }
+  .group span { color:var(--muted); }
+  button { font:inherit; padding:7px 14px; border:1px solid var(--blue); border-radius:6px; background:#fff; color:var(--blue); cursor:pointer; }
+  button[aria-pressed=true], button.main { background:var(--blue); color:#fff; }
+  button:focus-visible, textarea:focus-visible { outline:3px solid #f0a500; outline-offset:2px; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; padding-bottom:32px; }
+  section { background:#fff; border:1px solid var(--line); border-radius:8px; padding:16px; }
+  .wide { grid-column:1/-1; }
+  .gap { border-color:var(--gap); background:#fffaf0; }
+  dl { display:grid; grid-template-columns:max-content 1fr; gap:4px 16px; margin:12px 0 0; }
+  dt { color:var(--muted); } dd { margin:0; }
+  ul, ol { margin:0; padding-left:20px; } li + li { margin-top:8px; }
+  small { color:var(--muted); font-size:14px; }
+  blockquote { margin:6px 0 0; padding-left:12px; border-left:3px solid var(--blue); }
+  textarea { width:100%; font:inherit; padding:8px; border:1px solid var(--muted); border-radius:6px; margin:6px 0 10px; }
+  .error { color:#9b3d2b; margin:0 0 10px; }
+  @media (max-width:760px) { .grid { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<div class="banner"><strong>Demonstration only.</strong> These records are invented and the source connection is simulated. No AI model is used. Nothing is saved or sent.</div>
+<header><h1>Evidence packet</h1><button id="reset" type="button">Start again</button></header>
+<main>
+  <div class="choices">
+    <div class="group" id="requests" role="group" aria-label="Request"><span>Request</span></div>
+    <div class="group" id="roles" role="group" aria-label="View as"><span>View as</span></div>
+  </div>
+  <div class="grid" id="page"></div>
+</main>
+<script>
+const REASON = "The packet names POL-EVID v1 but does not show the passage that explains why it applies.";
+const DATA = {
+  "REQ-104": {
+    received: "27 February 2026", service: "18 December 2025 (confirmed)", policy: "POL-EVID v1",
+    used: [["REC-401 v1", "Intake record"], ["REC-402 v1", "Service confirmation"], ["POL-EVID v1", "Applies to services from 1 January to 31 December 2025"]],
+    out: [["REC-403 v1", "It belongs to REQ-118, not to this request."], ["POL-EVID v2", "It starts on 1 January 2026, after the service date."]],
+    gaps: [],
+    statements: [
+      ["The service took place on 18 December 2025.", "REC-402 v1", "Service date: 18 December 2025."],
+      ["POL-EVID v1 applies to this request.", "POL-EVID v1", "This version applies to services from 1 January 2025 to 31 December 2025."]
+    ]
+  },
+  "REQ-103": {
+    received: "2 March 2026", service: "Unknown", policy: "Not chosen. The service date is needed first.",
+    used: [["REC-301 v1", "Intake record"]],
+    out: [["REC-302 v1", "It belongs to REQ-118, not to this request."]],
+    gaps: [["Service confirmation with a confirmed date", "Ask the source owner. Do not use the date from REC-302."]],
+    statements: [["The request was received on 2 March 2026.", "REC-301 v1", "Received: 2 March 2026."]]
+  }
+};
+let state;
+function fresh() {
+  const pick = location.hash.slice(1);
+  state = { request: DATA[pick] ? pick : "REQ-104", role: "Analyst", error: "",
+    "REQ-104": { status: "Draft", revision: 1, history: ["Revision 1 started"] },
+    "REQ-103": { status: "Draft", revision: 1, history: ["Revision 1 started"] } };
+}
+function el(tag, props = {}, ...kids) { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; }
+function button(text, action, main) { return el("button", { type: "button", textContent: text, className: main ? "main" : "", onclick: () => {
+  state.error = ""; action(); draw();
+  // The page is redrawn, so put keyboard focus back on the same button, or on the status.
+  const same = [...document.querySelectorAll("button")].find(b => b.textContent === text);
+  (state.error ? document.getElementById("reason") : same || document.querySelector("[role=status]")).focus();
+} }); }
+function list(rows) { return el("ul", {}, ...rows.map(([a, b]) => el("li", {}, el("strong", { textContent: a }), el("br"), b))); }
+function box(title, content, cls = "") { return el("section", { className: cls }, el("h3", { textContent: title }), ...[].concat(content)); }
+
+function actions(c) {
+  if (state.role === "Analyst") {
+    if (state.request === "REQ-103") {
+      if (c.status === "Waiting for evidence") return ["This request is waiting. The analyst follows it up, and the source owner can supply the confirmation."];
+      return [el("p", { textContent: "This packet has a gap, so it cannot be sent as complete. The team has not agreed whether a reviewer will accept a packet with a visible gap." }),
+        button("Mark as waiting for evidence", () => { c.status = "Waiting for evidence"; c.history.push("Marked as waiting. Missing: service confirmation"); }, true)];
+    }
+    if (c.status === "Draft") return [button(`Send revision ${c.revision} to the reviewer`, () => { c.status = "With reviewer"; c.history.push(`Revision ${c.revision} sent to the reviewer`); }, true)];
+    if (c.status === "Returned") return [el("p", { textContent: `Reviewer's reason: ${c.reason}` }),
+      button("Add the policy passage in a new revision", () => { c.revision++; c.status = "Draft"; c.history.push(`Revision ${c.revision} started. Policy passage added`); }, true)];
+    return [c.status === "Reviewed" ? "The review is finished. This does not approve a claim." : "The reviewer has this packet. It cannot be changed now."];
+  }
+  if (c.status !== "With reviewer") return [c.status === "Reviewed" ? "The review is finished. This does not approve a claim." : "There is no packet to review yet."];
+  if (c.revision > 1) return [button("Finish the review", () => { c.status = "Reviewed"; c.history.push(`Review of revision ${c.revision} finished`); }, true)];
+  const reason = el("textarea", { id: "reason", rows: 2, value: REASON });
+  const parts = [el("label", { htmlFor: "reason", textContent: "What needs to be corrected?" }), reason];
+  if (state.error) parts.push(el("p", { className: "error", role: "alert", textContent: state.error }));
+  parts.push(button("Return the packet", () => {
+    const text = reason.value.trim();
+    if (!text) { state.error = "Write a reason so the analyst knows what to correct."; return; }
+    c.reason = text; c.status = "Returned"; c.history.push(`Revision ${c.revision} returned: ${text}`);
+  }, true));
+  return parts;
+}
+
+function draw() {
+  const d = DATA[state.request], c = state[state.request];
+  for (const [id, key, names] of [["requests", "request", Object.keys(DATA)], ["roles", "role", ["Analyst", "Reviewer"]]]) {
+    const g = document.getElementById(id);
+    g.querySelectorAll("button").forEach(b => b.remove());
+    names.forEach(n => { const b = button(n, () => { state[key] = n; }); b.setAttribute("aria-pressed", state[key] === n); g.append(b); });
+  }
+  const facts = el("dl");
+  [["Received", d.received], ["Service date", d.service], ["Policy version", d.policy]].forEach(([k, v]) => facts.append(el("dt", { textContent: k }), el("dd", { textContent: v })));
+  const status = el("p", { textContent: `${c.status}, revision ${c.revision}` }); status.setAttribute("role", "status"); status.tabIndex = -1;
+  const statements = d.statements.map(([text, source, quote], i) => {
+    const showQuote = state.request === "REQ-103" || i === 0 || c.revision > 1;
+    const li = el("li", {}, text, el("br"), el("small", { textContent: `Source: ${source}` }));
+    li.append(showQuote ? el("blockquote", { textContent: quote }) : el("blockquote", { textContent: "No passage shown" }));
+    return li;
+  });
+  const top = el("section", { className: "wide" }, el("h2", { textContent: state.request }), status, facts);
+  const page = [top, box("Records used", list(d.used)), box("Left out, and why", list(d.out))];
+  page.push(d.gaps.length ? box("Missing", list(d.gaps), "wide gap") : box("Missing", "Nothing is missing from the required evidence.", "wide"));
+  page.push(box("Packet", el("ol", {}, ...statements), "wide"));
+  page.push(box("Next step", actions(c)));
+  page.push(box("History", el("ol", {}, ...c.history.map(h => el("li", { textContent: h })))));
+  document.getElementById("page").replaceChildren(...page);
+}
+document.getElementById("reset").onclick = () => { fresh(); draw(); };
+window.onhashchange = () => { fresh(); draw(); };
+fresh(); draw();
+</script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+{
+  "note": "Invented example response. Not real data.",
+  "documents": [
+    {
+      "document_id": "REC-401",
+      "document_version": 1,
+      "document_type": "intake",
+      "request_id": "REQ-104",
+      "updated_at": "2026-02-27T09:30:00Z"
+    },
+    {
+      "document_id": "REC-402",
+      "document_version": 1,
+      "document_type": "service_confirmation",
+      "request_id": "REQ-104",
+      "updated_at": "2026-02-27T14:05:00Z"
+    },
+    {
+      "document_id": "REC-501",
+      "document_version": 2,
+      "document_type": "service_confirmation",
+      "case_reference": "CASE-7731",
+      "updated_at": "2026-03-02T11:20:00Z"
+    }
+  ]
+}

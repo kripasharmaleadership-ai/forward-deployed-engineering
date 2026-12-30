@@ -45,6 +45,8 @@ Record case type, selection method, observation period, active person-minutes, w
 
 ## Engagement charter template
 
+A blank charter and a completed example are in [chapters/ch03](../chapters/ch03/README.md).
+
 Problem; user; intended outcome; in-scope journey; non-goals; source permissions; dependencies; chosen baseline; acceptance criteria; owners; release/rollback conditions; stop conditions; open questions; decision/date. Proposed teaching stop conditions: required data permission absent, unclear rule owner, serious unresolved access flaw, or insufficient evidence of usefulness. Do not fill approval fields with fictional real-world sign-off.
 
 ## Adoption worksheet

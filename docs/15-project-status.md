@@ -11,6 +11,10 @@ The Chapter 1 exercise is in `chapters/ch01`, with an issue form in `.github/ISS
 
 The Chapter 2 discovery exercise is in `chapters/ch02`. It has invented case notes, a timing log, templates, and a worked example. No reader has tried it yet. See the [author handoff](author-handoffs/ch02.md).
 
+The Chapter 3 scoping exercise is in `chapters/ch03`. It has a charter, backlog, proposed policy decision, demonstration plan, and a paper demo in one HTML file. The demo has fixed, invented content and is not part of the application. No reader has tried the exercise yet. See the [author handoff](author-handoffs/ch03.md).
+
+Open story question: nobody has agreed yet that a reviewer accepts a packet with a visible gap. The requirements already allow it. Settle this before M2.
+
 The specification now covers excluded records and request matching (AC15, SYN-017 and SYN-018), based on Chapters 1 and 2. This is not implemented.
 
 ## What does not yet exist

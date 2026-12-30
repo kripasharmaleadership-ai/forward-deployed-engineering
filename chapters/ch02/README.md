@@ -52,4 +52,4 @@ Write down every question they ask you. Each one shows where the pack needs work
 
 The team agrees to scope evidence preparation as the first piece of work. Before making a delivery promise, it still needs a confirmed policy rule, approved data access, and agreed review checks. Nobody has confirmed which source field proves that a record belongs to a request.
 
-Chapter 3 turns this pack into a promise the team can keep.
+[Chapter 3](../ch03/README.md) turns this pack into a promise the team can keep.
