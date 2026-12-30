@@ -21,7 +21,7 @@ Use temporary test databases, explicit transactions/cleanup and no access to a u
 
 ## Evaluation dataset
 
-Each row needs case ID, split, permitted principal, input fixture version, expected source/version, required gaps, allowed factual claims, forbidden claims/actions, and review rubric. Keep development and holdout sets separate. Do not claim statistical generalisation from seventeen examples. Add independently reviewed cases before release; publish limitations and case counts.
+Each row needs case ID, split, permitted principal, input fixture version, expected source/version, required gaps, allowed factual claims, forbidden claims/actions, and review rubric. Keep development and holdout sets separate. Do not claim statistical generalisation from eighteen examples. Add independently reviewed cases before release; publish limitations and case counts.
 
 Automatic checks: schema validity, source membership, quote match, date/policy correctness, denied-access non-leakage, required gap preservation.
 Human rubric: relevance, claim support, completeness of caveats, actionability, reviewer effort. Use supported/partly supported/unsupported with reasons and examples. A quoted passage can be real while the model's inference is unsupported. Model graders, if added, require comparison with human labels and disagreement reporting; they are not the sole release gate.

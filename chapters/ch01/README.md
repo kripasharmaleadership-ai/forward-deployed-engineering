@@ -44,4 +44,4 @@ Give your notes to someone who has not read the chapter. Ask them:
 
 Arjun finishes the day without a chosen solution. He does not know how common version confusion is, or who owns the policy rule. Nina has also told him that some requests arrive with no policy date.
 
-Chapter 2 starts with that missing date.
+[Chapter 2](../ch02/README.md) starts with that missing date.

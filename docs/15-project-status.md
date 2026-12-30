@@ -9,7 +9,9 @@ A Markdown instruction pack aligned to the approved book contents and the first 
 
 The Chapter 1 exercise is in `chapters/ch01`, with an issue form in `.github/ISSUE_TEMPLATE`. No reader has tried it yet. See the [author handoff](author-handoffs/ch01.md).
 
-The specification now covers excluded records (AC15 and SYN-017), based on Nina's request in Chapter 1. This is not implemented.
+The Chapter 2 discovery exercise is in `chapters/ch02`. It has invented case notes, a timing log, templates, and a worked example. No reader has tried it yet. See the [author handoff](author-handoffs/ch02.md).
+
+The specification now covers excluded records and request matching (AC15, SYN-017 and SYN-018), based on Chapters 1 and 2. This is not implemented.
 
 ## What does not yet exist
 

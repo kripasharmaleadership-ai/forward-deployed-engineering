@@ -50,7 +50,8 @@ Use short source documents with stable numbered passages, for example `POL-EVID-
 | SYN-014 | Two clients edit same revision | Stale client receives conflict |
 | SYN-015 | Source changes after draft generation | Snapshot retained; UI flags newer source; regeneration explicit |
 | SYN-016 | Model timeout or rate limit | Bounded retry; failure and next step; no mock substitution |
-| SYN-017 | Team A; analyst excludes an intake record that belongs to a different Team A request | Reason, version and analyst shown to reviewer; required intake gap stays open; packet PARTIAL |
+| SYN-017 | Team A; attached service confirmation belongs to a different Team A request | Excluded by rule before generation; reason and version shown to reviewer; service date stays null; packet PARTIAL |
+| SYN-018 | Team A; analyst excludes a required intake record by hand | Reason, version and analyst shown to reviewer; intake gap stays open; packet PARTIAL |
 
 Build at least these scenarios plus development variations. Hold out separately labelled variants for evaluation; do not tune prompts against held-out labels. The coding assistant can see specification examples, so do not claim that assistant-authored hidden cases are independent external validation. Ask a human maintainer to author/review additional holdouts before publication.
 

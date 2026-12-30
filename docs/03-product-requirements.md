@@ -31,6 +31,8 @@ J3: The reviewer returns a packet with a specific reason. Nina creates a new rev
 
 An analyst sometimes needs to show why a record was left out. The packet lists each considered record that was excluded, with its source ID, version, reason, and who or what excluded it.
 
+- Permission and relevance are separate checks. Before generation, the backend confirms that the user may see a record and that the record belongs to the request. A record that belongs to another request is excluded with a reason and never reaches the provider.
+- If the link between a record and the request cannot be confirmed, the record is not used as evidence and the gap stays visible.
 - The policy rule records its own exclusions, for example "effective after the service date".
 - An analyst must give a reason when excluding a record by hand.
 - Excluding a required record leaves its gap open. It never makes a packet COMPLETE.
@@ -65,6 +67,6 @@ Submission requires analyst permission, valid revision, valid citations, and exp
 | AC12 | Mock-mode setup | Works without model credentials; no provider network traffic |
 | AC13 | Live-mode failure | Clearly live failure; never silently relabelled as mock success |
 | AC14 | Export | Same permission checks as view; safe attachment and source snapshot |
-| AC15 | Record excluded from a packet | Reason, source version and actor visible to the reviewer; required gap stays open; no restricted record revealed |
+| AC15 | Permitted record belongs to another request, or an analyst excludes a record | Wrong-request record never reaches the provider; reason, source version and actor visible to the reviewer; required gap stays open; no restricted record revealed |
 
 These are project criteria, not universal industry thresholds. Record evidence for each in the release scorecard.

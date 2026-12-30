@@ -2,6 +2,8 @@
 
 ## Worked discovery brief — fictional teaching example
 
+This is a short summary. The full Chapter 2 exercise, with case notes and a worked example, is in [chapters/ch02](../chapters/ch02/README.md).
+
 Decision: is evidence preparation a suitable bounded first improvement?
 User/task: Nina prepares a packet for an authorised reviewer.
 Observation: a returned packet contained a policy link but did not make applicability checkable. An unfinished case lacked confirmed service-date evidence. A message-history check prevented repeat requests.

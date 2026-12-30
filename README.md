@@ -134,18 +134,23 @@ No milestone has started. M3 is the first one that will give you an application 
 
 ## Get started
 
-### Start with Chapter 1
+### Try the chapter exercises
 
-The [Chapter 1 exercise](chapters/ch01/README.md) is ready. It has templates, a completed example, and a short self-check. You do not need to write code.
+Two exercises are ready. You do not need to write code for either one.
+
+- [Chapter 1](chapters/ch01/README.md): write the purpose, map who decides, and turn open questions into tasks.
+- [Chapter 2](chapters/ch02/README.md): study three invented cases and recommend what the team should do next.
+
+Each one has blank templates and Arjun's completed version.
 
 ### Read the design
 
 You only need a browser. A good first path is:
 
 1. [Book context](docs/01-book-context.md): the people and the problem
-2. [Discovery and handoff](docs/12-discovery-and-handoff.md): a worked discovery brief and templates you can reuse
+2. [Arjun's discovery brief](chapters/ch02/worked-example/discovery-brief.md): what the team learned and recommends
 3. [Product requirements](docs/03-product-requirements.md): what the first release must do
-4. [Data and fixtures](docs/05-data-and-fixtures.md): the 17 planned test cases
+4. [Data and fixtures](docs/05-data-and-fixtures.md): the 18 planned test cases
 
 ### Build it yourself
 
@@ -165,7 +170,7 @@ Commands to install, run, and test the application will be added here once they 
 | Chapter | Title | What the project adds |
 |---|---|---|
 | [1](chapters/ch01/README.md) | Your First Day — What an FDE Really Does | Role map and boundaries |
-| 2 | Before You Build — Find the Problem Worth Solving | Discovery brief and user journeys |
+| [2](chapters/ch02/README.md) | Before You Build — Find the Problem Worth Solving | Discovery brief and user journeys |
 | 3 | Make a Promise You Can Keep — Scope the First Release | Charter, acceptance criteria, backlog |
 | 4 | The Data Is Not Ready — Work with Enterprise Reality | Source connector, version and access checks |
 | 5 | The First Useful Version — Build the Whole Workflow | Working interface, API, and citations |
@@ -177,7 +182,7 @@ Commands to install, run, and test the application will be added here once they 
 | 11 | Leave Without Leaving a Dependency — Handoff and Reuse | Maintainer exercise, backup and restore |
 | 12 | Your Next Engagement — Demonstrate Your Readiness | Portfolio guide and first-engagement plan |
 
-The Chapter 1 material is ready to try. The other outputs are planned. Each chapter will get a Git tag after its material has been built and checked. The [full chapter map](docs/02-chapter-map.md) has the details.
+The Chapter 1 and 2 material is ready to try. The other outputs are planned. Each chapter will get a Git tag after its material has been built and checked. The [full chapter map](docs/02-chapter-map.md) has the details.
 
 ## Documentation
 

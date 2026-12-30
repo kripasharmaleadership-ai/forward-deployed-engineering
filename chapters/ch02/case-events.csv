@@ -1,0 +1,11 @@
+request_id,case_type,step,started_at,ended_at,activity,done_by,time_type
+REQ-101,routine,1,2026-03-02T09:00,2026-03-02T09:04,Open request and check its number,Analyst,effort
+REQ-101,routine,2,2026-03-02T09:04,2026-03-02T09:11,Find records and policy,Analyst,effort
+REQ-101,routine,3,2026-03-02T09:11,2026-03-02T09:12,Check message history,Analyst,effort
+REQ-101,routine,4,2026-03-02T09:12,2026-03-02T09:15,Write note and mark ready,Analyst,effort
+REQ-102,returned,1,2026-03-02T10:00,2026-03-02T10:20,Prepare first packet and mark ready,Analyst,effort
+REQ-102,returned,2,2026-03-02T10:20,2026-03-02T11:30,Wait for review,Nobody recorded,waiting
+REQ-102,returned,3,2026-03-02T11:30,2026-03-02T12:20,Returned packet waits for correction,Nobody recorded,waiting
+REQ-102,returned,4,2026-03-02T12:20,2026-03-02T12:30,Add reason for policy version and mark ready,Analyst,rework
+REQ-103,unfinished,1,2026-03-03T09:00,2026-03-03T09:12,Find records and request missing confirmation,Analyst,effort
+REQ-103,unfinished,2,2026-03-03T09:12,,Wait for service confirmation,Nobody recorded,waiting
