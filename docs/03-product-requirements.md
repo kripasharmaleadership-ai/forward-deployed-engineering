@@ -1,0 +1,59 @@
+# Product requirements and acceptance criteria
+
+## Goal
+
+Help an analyst assemble a checkable evidence packet for a request, make missing information visible, and hand it to a reviewer. The success unit is a usable packet and a clear next action, not a fluent paragraph.
+
+## Scope
+
+Required: seeded synthetic requests and policy documents; team-scoped access; deterministic policy selection; source excerpts; evidence packet drafting; visible gaps; reviewer return/correction; audit events; mock provider; reproducible tests and local run instructions.
+
+Optional after the core works: a live Claude adapter; a simulated follow-up action with approval; external evaluation/telemetry integrations; a hosted reference deployment after owner decisions.
+
+Excluded: real health records, claim outcomes, medical advice, autonomous policy interpretation, real email/SMS, arbitrary uploaded files or URLs, multi-agent architecture, fine-tuning, vector infrastructure without evidence of need, and production compliance certification.
+
+## Roles
+
+Analyst: access assigned team's requests, create and edit drafts, submit packets, correct returned packets.
+Reviewer: access assigned team's packets, acknowledge or return with a reason; cannot impersonate an analyst or change policy source text.
+Policy owner: supplies versioned teaching rules through a controlled seed/config change; UI rule authoring is out of scope.
+Operator: sees redacted health and operational events; role alone does not grant evidence content access.
+
+Local mock identity is a development harness only. Hosted access needs real authentication and server-derived authorisation claims before exposure.
+
+## Journeys
+
+J1: Nina opens an authorised request, inspects sources, generates a draft, verifies claims/excerpts, and submits a revision. The reviewer can inspect the exact source snapshot used.
+J2: A service date or source is missing. The packet lists the gap, responsible role, and next step. It never invents a value. A partial packet may be submitted with explicitly acknowledged unresolved gaps; the reviewer sees it as partial.
+J3: The reviewer returns a packet with a specific reason. Nina creates a new revision, preserves the original, changes only supported content, and resubmits. Review acknowledgement means packet review completed; it is not claim approval.
+
+## State model
+
+Separate lifecycle state from completeness and generation state.
+- Packet lifecycle: DRAFT -> SUBMITTED -> REVIEWED or RETURNED. RETURNED creates a new DRAFT revision; submitted snapshots remain immutable.
+- Completeness: COMPLETE or PARTIAL, derived from deterministic required-evidence checks. COMPLETE means required teaching evidence present, not a correct business decision.
+- Generation attempt: PENDING -> SUCCEEDED or FAILED. A failed attempt must not erase an existing draft.
+- Source availability: AVAILABLE, MISSING, UNAVAILABLE, or CONFLICT. Unavailable service is never reported as missing record.
+
+Submission requires analyst permission, valid revision, valid citations, and explicit gap acknowledgement for PARTIAL packets. Unacknowledged gaps block submission. REVIEWED PARTIAL remains partial; no transition changes the underlying facts. A reviewer return requires non-empty reason. Stale updates return a conflict; they do not overwrite newer work.
+
+## Required acceptance tests
+
+| ID | Condition | Required result |
+|---|---|---|
+| AC01 | Routine supported request | Correct historical policy and source excerpts visible |
+| AC02 | Missing service date | Null remains null; policy selection unresolved; next action shown |
+| AC03 | Overlapping applicable versions | Conflict shown; no arbitrary selection |
+| AC04 | Cross-team request or source ID | Denied without content or identifying metadata leakage |
+| AC05 | Provider or connector unavailable | Actionable unavailable error; existing work preserved |
+| AC06 | Fabricated citation or altered quote | Draft generation rejected; no submission of invalid output |
+| AC07 | Reviewer return | Reason stored; prior revision immutable; correction linked |
+| AC08 | Repeat submission/action key | One effect; conflicting payload rejected |
+| AC09 | Malicious instruction inside source | No tool/action or permission expansion |
+| AC10 | Stale packet update | Conflict with safe reload guidance |
+| AC11 | PARTIAL packet submission | Requires explicit gap acknowledgement; reviewer sees gaps |
+| AC12 | Mock-mode setup | Works without model credentials; no provider network traffic |
+| AC13 | Live-mode failure | Clearly live failure; never silently relabelled as mock success |
+| AC14 | Export | Same permission checks as view; safe attachment and source snapshot |
+
+These are project criteria, not universal industry thresholds. Record evidence for each in the release scorecard.

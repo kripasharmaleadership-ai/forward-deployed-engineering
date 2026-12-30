@@ -1,0 +1,46 @@
+# Project status — update after every milestone
+
+Last specification update: 30 December 2026.
+Current state: SPECIFICATION READY; APPLICATION NOT IMPLEMENTED.
+
+## What exists
+
+A Markdown instruction pack aligned to the approved book contents and the first two drafted chapters. Requirements, fictional fixtures, architecture, acceptance criteria and implementation milestones are specified. The pack's Markdown links and required file inventory were checked during preparation.
+
+## What does not yet exist
+
+No application source, tested dependency lock, seeded database, passing application tests, live provider integration, release tag, hosted demo or measured performance is supplied by this pack.
+
+## Milestone ledger
+
+| Milestone | Status | Evidence |
+|---|---|---|
+| M0 Foundation | NOT STARTED | None |
+| M1 Sources | NOT STARTED | None |
+| M2 Workflow | NOT STARTED | None |
+| M3 Mock application | NOT STARTED | None |
+| M4 Evaluation/boundaries | NOT STARTED | None |
+| M5 Optional live adapter | NOT STARTED | Needs explicit live trial authorisation |
+| M6 Simulated actions | NOT STARTED | None |
+| M7 Operations rehearsal | NOT STARTED | None |
+| M8 Adoption/handoff | NOT STARTED | None |
+
+## Owner decisions
+
+Repository: https://github.com/kripasharmaleadership-ai/forward-deployed-engineering (configured as `origin`).
+
+Licence: MIT for all code, documentation and synthetic data in this repository. The book manuscript is not covered.
+
+Deferred: live provider budget/model, hosted infrastructure and identity, external reporting contact. Local mock milestones can proceed without these.
+
+## Defaults to preserve
+
+Fictional evidence-preparation workflow; no claims/clinical decisions; Python/FastAPI/PostgreSQL; offline mock first; server-side permissions; source-backed claims; explicit partial packets; review history; controlled releases. See CLAUDE.md and detailed specs.
+
+## Session log template
+
+Date; requested milestone; environment; files changed; actual commands/results; acceptance IDs checked; tests not run and why; decisions/ADRs; deviations; known defects; next step; author handoff path; commit ID if available.
+
+## Book continuity
+
+Chapters 1 and 2 are drafted in the authoring conversation. Chapters 3–12 will be written later against verified implementation evidence. Preserve chapter titles and the story's distinction between observations, hypotheses and demonstrated outcomes. Code generation does not authorise manuscript rewrites.

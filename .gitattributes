@@ -1,0 +1,6 @@
+# Use LF on every platform. Fixture content hashes depend on stable line endings.
+* text=auto eol=lf
+
+# Windows scripts need CRLF.
+*.bat text eol=crlf
+*.cmd text eol=crlf
