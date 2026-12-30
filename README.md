@@ -5,8 +5,8 @@ The companion project for ***The Forward Deployed Engineer: Bridging the Gap —
 A forward deployed engineer (FDE) works beside the people who have a problem, finds out what is really wrong, and builds something they can use and trust. This repository follows one fictional engagement from the first conversation to the final handoff.
 
 > [!IMPORTANT]
-> **Project status: specification ready, application not built yet.**
-> You can read the full design today, but there is no application to run. The diagrams below show the planned design. See [project status](docs/15-project-status.md) for progress.
+> **Project status: the first part works. The full application is not built yet.**
+> You can import invented documents, see which ones support a request, and see what is missing. This works from the command line. There is no web page, packet, review step, or AI model yet. The diagrams below show the planned design. See [project status](docs/15-project-status.md) for progress.
 
 **On this page:** [The story](#the-story) · [What it will do](#what-the-application-will-do) · [How it works](#how-it-works) · [Architecture](#architecture) · [Roadmap](#roadmap) · [Get started](#get-started) · [Chapter map](#chapter-map) · [Documentation](#documentation)
 
@@ -130,17 +130,18 @@ flowchart TD
     M7 --> M8[M8 Adoption and handoff]
 ```
 
-No milestone has started. M3 is the first one that will give you an application to use in the browser. The [build plan](docs/09-build-plan.md) lists the evidence each milestone needs before it counts as done.
+M0 and M1 are built and tested on Windows. M3 is the first one that will give you an application to use in the browser. The [build plan](docs/09-build-plan.md) lists the evidence each milestone needs before it counts as done.
 
 ## Get started
 
 ### Try the chapter exercises
 
-Three exercises are ready. You do not need to write code for any of them.
+Four exercises are ready. Chapters 1 to 3 need no code. Chapter 4 runs the first part of the application.
 
 - [Chapter 1](chapters/ch01/README.md): write the purpose, map who decides, and turn open questions into tasks.
 - [Chapter 2](chapters/ch02/README.md): study three invented cases and recommend what the team should do next.
 - [Chapter 3](chapters/ch03/README.md): turn a full inbox into a clear promise, and try the Friday demo.
+- [Chapter 4](chapters/ch04/README.md): agree what the data means, then prove one path from a source to a request.
 
 Each one has blank templates and Arjun's completed version. The Chapter 3 demo is a single page with invented records. It is not the application.
 
@@ -151,7 +152,17 @@ You only need a browser. A good first path is:
 1. [Book context](docs/01-book-context.md): the people and the problem
 2. [Arjun's discovery brief](chapters/ch02/worked-example/discovery-brief.md): what the team learned and recommends
 3. [Product requirements](docs/03-product-requirements.md): what the first release must do
-4. [Data and fixtures](docs/05-data-and-fixtures.md): the 18 planned test cases
+4. [Data and fixtures](docs/05-data-and-fixtures.md): the 18 test scenarios and which chapter data they use
+
+### Run the first part
+
+You need Python 3.12 or 3.13, Git, and PostgreSQL 17. Follow the [Chapter 4 setup](chapters/ch04/README.md#set-it-up). Then try:
+
+```bash
+asteria evidence REQ-103 --as nina
+```
+
+The result shows which record was used, which two were left out and why, and what is still missing.
 
 ### Build it yourself
 
@@ -164,8 +175,6 @@ cd forward-deployed-engineering
 
 Then follow [START_HERE.md](START_HERE.md), which has prompts ready to copy. The first milestones do not need an API key for the application.
 
-Commands to install, run, and test the application will be added here once they exist and have been tested.
-
 ## Chapter map
 
 | Chapter | Title | What the project adds |
@@ -173,7 +182,7 @@ Commands to install, run, and test the application will be added here once they 
 | [1](chapters/ch01/README.md) | Your First Day — What an FDE Really Does | Role map and boundaries |
 | [2](chapters/ch02/README.md) | Before You Build — Find the Problem Worth Solving | Discovery brief and user journeys |
 | [3](chapters/ch03/README.md) | Make a Promise You Can Keep — Scope the First Release | Charter, backlog, decision record, and paper demo |
-| 4 | The Data Is Not Ready — Work with Enterprise Reality | Source connector, version and access checks |
+| [4](chapters/ch04/README.md) | The Data Is Not Ready — Work with Enterprise Reality | Source connector, version and access checks |
 | 5 | The First Useful Version — Build the Whole Workflow | Working interface, API, and citations |
 | 6 | When AI Can Act — Set Limits on Agents | Simulated action with human approval |
 | 7 | A Good Demo Is Not Enough — Prove the System Works | Evaluation runner and scorecard |
@@ -183,7 +192,7 @@ Commands to install, run, and test the application will be added here once they 
 | 11 | Leave Without Leaving a Dependency — Handoff and Reuse | Maintainer exercise, backup and restore |
 | 12 | Your Next Engagement — Demonstrate Your Readiness | Portfolio guide and first-engagement plan |
 
-The material for Chapters 1 to 3 is ready to try. The other outputs are planned. Each chapter will get a Git tag after its material has been built and checked. The [full chapter map](docs/02-chapter-map.md) has the details.
+The material for Chapters 1 to 4 is ready to try. The other outputs are planned. Each chapter will get a Git tag after its material has been built and checked. The [full chapter map](docs/02-chapter-map.md) has the details.
 
 ## Documentation
 
@@ -191,7 +200,7 @@ The material for Chapters 1 to 3 is ready to try. The other outputs are planned.
 |---|---|
 | Story and book | [Book context](docs/01-book-context.md) · [Chapter map](docs/02-chapter-map.md) |
 | Product | [Requirements](docs/03-product-requirements.md) · [Data and fixtures](docs/05-data-and-fixtures.md) · [API and interface](docs/06-api-and-ui.md) |
-| Design | [Architecture](docs/04-architecture.md) · [AI behaviour](docs/07-ai-behaviour.md) · [Security](docs/08-security.md) |
+| Design | [Architecture](docs/04-architecture.md) · [AI behaviour](docs/07-ai-behaviour.md) · [Security](docs/08-security.md) · [Design decisions](docs/decisions/README.md) |
 | Delivery | [Build plan](docs/09-build-plan.md) · [Testing and evaluation](docs/10-testing-and-evaluation.md) · [Deployment and operations](docs/11-deployment-and-operations.md) |
 | Working with others | [Discovery and handoff](docs/12-discovery-and-handoff.md) · [Author workflow](docs/13-author-workflow.md) |
 | Reference | [Official sources](docs/14-references.md) · [Project status](docs/15-project-status.md) |

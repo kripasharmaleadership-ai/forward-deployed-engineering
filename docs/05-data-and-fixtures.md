@@ -32,6 +32,8 @@ Use short source documents with stable numbered passages, for example `POL-EVID-
 
 ## Required scenarios
 
+The data built so far is in `sample-data/`, with expected results in `sample-data/manifest.json`. Some story requests are also scenarios: REQ-118 is SYN-001, REQ-105 is SYN-002, REQ-103 is SYN-003 and SYN-017, REQ-106 is SYN-004, and REQ-201 is SYN-008.
+
 | Case | Situation | Expected result |
 |---|---|---|
 | SYN-001 | Team A; service 2025-12-15; received 2026-01-05; complete evidence | v1, not v2; complete draft with citations |

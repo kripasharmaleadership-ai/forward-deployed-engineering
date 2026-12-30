@@ -1,0 +1,328 @@
+{
+  "synthetic": true,
+  "note": "Invented teaching data. It does not describe a real person, organisation, or policy.",
+  "items": [
+    {
+      "document_id": "POL-EVID",
+      "document_version": 1,
+      "document_type": "policy",
+      "team_id": "all-teams",
+      "updated_at": "2024-12-01T09:00:00Z",
+      "passages": [
+        {
+          "passage_id": "p1",
+          "text": "This version applies to services from 1 January 2025 to 31 December 2025."
+        },
+        {
+          "passage_id": "p2",
+          "text": "A packet needs an intake record and a service confirmation."
+        }
+      ]
+    },
+    {
+      "document_id": "POL-EVID",
+      "document_version": 2,
+      "document_type": "policy",
+      "team_id": "all-teams",
+      "updated_at": "2025-12-01T09:00:00Z",
+      "passages": [
+        {
+          "passage_id": "p1",
+          "text": "This version applies to services from 1 January 2026."
+        },
+        {
+          "passage_id": "p2",
+          "text": "A packet needs an intake record and a service confirmation. It must also show the service confirmation reference."
+        }
+      ]
+    },
+    {
+      "document_id": "REC-601",
+      "document_version": 1,
+      "document_type": "intake",
+      "request_id": "REQ-118",
+      "team_id": "team-a",
+      "updated_at": "2026-01-05T09:10:00Z",
+      "passages": [
+        {
+          "passage_id": "p1",
+          "text": "Request REQ-118 was received on 5 January 2026."
+        }
+      ]
+    },
+    {
+      "document_id": "REC-302",
+      "document_version": 1,
+      "document_type": "service_confirmation",
+      "request_id": "REQ-118",
+      "team_id": "team-a",
+      "updated_at": "2026-01-05T10:00:00Z",
+      "passages": [
+        {
+          "passage_id": "p1",
+          "text": "This confirmation is for request REQ-118."
+        },
+        {
+          "passage_id": "p2",
+          "text": "Service date: 15 December 2025."
+        }
+      ]
+    },
+    {
+      "document_id": "REC-701",
+      "document_version": 1,
+      "document_type": "intake",
+      "request_id": "REQ-105",
+      "team_id": "team-a",
+      "updated_at": "2026-01-08T09:10:00Z",
+      "passages": [
+        {
+          "passage_id": "p1",
+          "text": "Request REQ-105 was received on 8 January 2026."
+        }
+      ]
+    },
+    {
+      "document_id": "REC-702",
+      "document_version": 1,
+      "document_type": "service_confirmation",
+      "request_id": "REQ-105",
+      "team_id": "team-a",
+      "updated_at": "2026-01-08T10:00:00Z",
+      "passages": [
+        {
+          "passage_id": "p1",
+          "text": "This confirmation is for request REQ-105."
+        },
+        {
+          "passage_id": "p2",
+          "text": "Service date: 1 January 2026."
+        }
+      ]
+    },
+    {
+      "document_id": "REC-801",
+      "document_version": 1,
+      "document_type": "intake",
+      "request_id": "REQ-106",
+      "team_id": "team-a",
+      "updated_at": "2026-01-09T09:10:00Z",
+      "passages": [
+        {
+          "passage_id": "p1",
+          "text": "Request REQ-106 was received on 9 January 2026."
+        }
+      ]
+    },
+    {
+      "document_id": "REC-802",
+      "document_version": 1,
+      "document_type": "service_confirmation",
+      "request_id": "REQ-106",
+      "team_id": "team-a",
+      "updated_at": "2026-01-09T10:00:00Z",
+      "passages": [
+        {
+          "passage_id": "p1",
+          "text": "This confirmation is for request REQ-106."
+        },
+        {
+          "passage_id": "p2",
+          "text": "Service date: 30 December 2025."
+        }
+      ]
+    },
+    {
+      "document_id": "REC-803",
+      "document_version": 1,
+      "document_type": "service_confirmation",
+      "request_id": "REQ-106",
+      "team_id": "team-a",
+      "updated_at": "2026-01-09T10:05:00Z",
+      "passages": [
+        {
+          "passage_id": "p1",
+          "text": "This confirmation is for request REQ-106."
+        },
+        {
+          "passage_id": "p2",
+          "text": "Service date: 2 January 2026."
+        }
+      ]
+    },
+    {
+      "document_id": "REC-901",
+      "document_version": 1,
+      "document_type": "intake",
+      "request_id": "REQ-201",
+      "team_id": "team-b",
+      "updated_at": "2026-01-12T09:10:00Z",
+      "passages": [
+        {
+          "passage_id": "p1",
+          "text": "Request REQ-201 was received on 12 January 2026."
+        }
+      ]
+    },
+    {
+      "document_id": "REC-902",
+      "document_version": 1,
+      "document_type": "service_confirmation",
+      "request_id": "REQ-201",
+      "team_id": "team-b",
+      "updated_at": "2026-01-12T10:00:00Z",
+      "passages": [
+        {
+          "passage_id": "p1",
+          "text": "This confirmation is for request REQ-201."
+        },
+        {
+          "passage_id": "p2",
+          "text": "Service date: 7 January 2026."
+        }
+      ]
+    },
+    {
+      "document_id": "REC-403",
+      "document_version": 1,
+      "document_type": "supporting_note",
+      "request_id": "REQ-118",
+      "team_id": "team-a",
+      "updated_at": "2026-01-14T10:00:00Z",
+      "passages": [
+        {
+          "passage_id": "p1",
+          "text": "Note for request REQ-118: the original confirmation was checked."
+        }
+      ]
+    },
+    {
+      "document_id": "REC-101",
+      "document_version": 1,
+      "document_type": "intake",
+      "request_id": "REQ-101",
+      "team_id": "team-a",
+      "updated_at": "2026-02-16T09:10:00Z",
+      "passages": [
+        {
+          "passage_id": "p1",
+          "text": "Request REQ-101 was received on 16 February 2026."
+        }
+      ]
+    },
+    {
+      "document_id": "REC-102",
+      "document_version": 1,
+      "document_type": "service_confirmation",
+      "request_id": "REQ-101",
+      "team_id": "team-a",
+      "updated_at": "2026-02-16T10:00:00Z",
+      "passages": [
+        {
+          "passage_id": "p1",
+          "text": "This confirmation is for request REQ-101."
+        },
+        {
+          "passage_id": "p2",
+          "text": "Service date: 10 February 2026."
+        }
+      ]
+    },
+    {
+      "document_id": "REC-201",
+      "document_version": 1,
+      "document_type": "intake",
+      "request_id": "REQ-102",
+      "team_id": "team-a",
+      "updated_at": "2026-02-26T09:10:00Z",
+      "passages": [
+        {
+          "passage_id": "p1",
+          "text": "Request REQ-102 was received on 26 February 2026."
+        }
+      ]
+    },
+    {
+      "document_id": "REC-202",
+      "document_version": 1,
+      "document_type": "service_confirmation",
+      "request_id": "REQ-102",
+      "team_id": "team-a",
+      "updated_at": "2026-02-26T10:00:00Z",
+      "passages": [
+        {
+          "passage_id": "p1",
+          "text": "This confirmation is for request REQ-102."
+        },
+        {
+          "passage_id": "p2",
+          "text": "Service date: 18 December 2025."
+        }
+      ]
+    },
+    {
+      "document_id": "REC-401",
+      "document_version": 1,
+      "document_type": "intake",
+      "request_id": "REQ-104",
+      "team_id": "team-a",
+      "updated_at": "2026-02-27T09:30:00Z",
+      "passages": [
+        {
+          "passage_id": "p1",
+          "text": "Request REQ-104 was received on 27 February 2026."
+        }
+      ]
+    },
+    {
+      "document_id": "REC-402",
+      "document_version": 1,
+      "document_type": "service_confirmation",
+      "request_id": "REQ-104",
+      "team_id": "team-a",
+      "updated_at": "2026-02-27T14:05:00Z",
+      "passages": [
+        {
+          "passage_id": "p1",
+          "text": "This confirmation is for request REQ-104."
+        },
+        {
+          "passage_id": "p2",
+          "text": "Service date: 18 December 2025."
+        }
+      ]
+    },
+    {
+      "document_id": "REC-301",
+      "document_version": 1,
+      "document_type": "intake",
+      "request_id": "REQ-103",
+      "team_id": "team-a",
+      "updated_at": "2026-03-02T09:10:00Z",
+      "passages": [
+        {
+          "passage_id": "p1",
+          "text": "Request REQ-103 was received on 2 March 2026."
+        }
+      ]
+    },
+    {
+      "document_id": "REC-501",
+      "document_version": 2,
+      "document_type": "service_confirmation",
+      "case_reference": "CASE-7731",
+      "team_id": "team-a",
+      "updated_at": "2026-03-02T11:20:00Z",
+      "passages": [
+        {
+          "passage_id": "p1",
+          "text": "This confirmation is for case CASE-7731."
+        },
+        {
+          "passage_id": "p2",
+          "text": "Service date: 20 December 2025."
+        }
+      ]
+    }
+  ]
+}

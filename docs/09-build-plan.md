@@ -1,6 +1,6 @@
 # Build plan — one reviewable milestone at a time
 
-No application is implemented by this pack. Claude Code should build, test, and report each milestone. The initial START_HERE prompt authorises M0–M1; later prompts advance the work. This gives the author useful checkpoints rather than one opaque code dump.
+See [project status](15-project-status.md) for what is already built. Claude Code should build, test, and report each milestone. The initial START_HERE prompt authorises M0–M1; later prompts advance the work. This gives the author useful checkpoints rather than one opaque code dump.
 
 | Milestone | Build | Completion evidence |
 |---|---|---|

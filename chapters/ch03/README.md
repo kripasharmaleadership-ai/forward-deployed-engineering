@@ -60,4 +60,4 @@ If two people give different answers, the promise is not clear yet.
 
 Late on Thursday, the source owner sends an [example response](source-sample.json) from the document service. Compare the three documents. Can you tell which request each one belongs to?
 
-Write down the question you would ask before anyone builds the connection. Chapter 4 begins there.
+Write down the question you would ask before anyone builds the connection. [Chapter 4](../ch04/README.md) begins there.

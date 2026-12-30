@@ -1,0 +1,21 @@
+{
+  "synthetic": true,
+  "note": "Invented teaching data. It does not describe a real person, organisation, or policy.",
+  "items": [
+    {
+      "request_id": "REQ-103",
+      "document_id": "REC-302",
+      "considered_because": "Attached to the request"
+    },
+    {
+      "request_id": "REQ-103",
+      "document_id": "REC-501",
+      "considered_because": "Arrived while the team waited for a confirmation"
+    },
+    {
+      "request_id": "REQ-104",
+      "document_id": "REC-403",
+      "considered_because": "Attached to the request"
+    }
+  ]
+}

@@ -1,0 +1,173 @@
+{
+  "synthetic": true,
+  "note": "Expected results for the invented data. Written from the specification, not copied from program output.",
+  "seed_version": "1.0",
+  "source_hashes": {
+    "POL-EVID v1": "6a4b3820b3b415bf4df18ff824828aa1106d9078eed83e556510f2ecc81bbaa0",
+    "POL-EVID v2": "ce5181994d8f9df860851ff0abec9fa8ce8a85b418363950b55b771675a3ec42",
+    "REC-601 v1": "cce65e73c81485eb530e40e0158c5cea178023d46951aea1afb4d6b689ca4a09",
+    "REC-302 v1": "4c78fa3be60af908dea602eda4522d0303e4708ced5ff68dfedc7f15528038a9",
+    "REC-701 v1": "c4b2b98afabd6463a73e74e658e27d50cf192d005faab8f24b017b2e910d1b8f",
+    "REC-702 v1": "71f68eab5adf8333bd5e25ac2da77e549e67d69c71bcadc779dec3776e69c8fd",
+    "REC-801 v1": "48f7d17e615d6c6dcfff286589ea4d75fc922deb48dd3cd5f295338ffdcd1234",
+    "REC-802 v1": "698416d393f6dc2a12d4036037d4b0c90642a46b2da50de7b32203d4cfa7b118",
+    "REC-803 v1": "5c2ad5304ef47d430075a7b7f2ddf74ceb8900d450ca7e6993f73da29504605c",
+    "REC-901 v1": "5258333768d282f44275e0455c2c8a31108a6e3e2134ce6ecc4b330230c4e27b",
+    "REC-902 v1": "607846dd65d6bdfb4610798b504acec4fca131c7374d7d307c1f04bf61664a10",
+    "REC-403 v1": "a71274d95d87d33c9c313537bf9605bbdd007260c8842b989529257a4558e7c2",
+    "REC-101 v1": "fd7f6d232e6ef896bcc75d12a85b12ddc8fd63a8dadf21d03493b683b2a0a5d6",
+    "REC-102 v1": "44ecd9de7c0799d614b7c0dce15b7c1b9abaa19807ea0478b6fdc6e67165c89e",
+    "REC-201 v1": "326dad82a1d32a79fcdeea6a3de68e42c4370c130339f3ef2cf6375dd88cb361",
+    "REC-202 v1": "a955d5616b52c0deb02c3dde069f2682afa1a7ffd8ac187069796d0dcca866de",
+    "REC-401 v1": "c5d9e3988772af297b9adb973ebfe0572ba37573db8a68a7bdbf115422eb21a8",
+    "REC-402 v1": "946ba5fef945bb7a3b4df59e8db92fdce7e7b88739645ed93b59f6676da21d3d",
+    "REC-301 v1": "b69bf14363017213450cb4848d24b81e33f30cc37896cbcaa2d7b85db59058e4",
+    "REC-501 v2": "58852943b3979ced11eeb6503871fcffb9dc64a7553831a5042516860641eacd",
+    "REC-402 v2": "0dd8292345f80c4b0ed4b7cfd33706a0d4bc730c9c1e9e3e98ef06c1f4f34f2a"
+  },
+  "items": [
+    {
+      "scenarios": [],
+      "request_id": "REQ-101",
+      "permitted_team": "team-a",
+      "expected_policy": "POL-EVID v2",
+      "expected_used": [
+        "REC-101 v1",
+        "REC-102 v1",
+        "POL-EVID v2"
+      ],
+      "expected_left_out": {
+        "POL-EVID v1": "POLICY_NOT_APPLICABLE"
+      },
+      "expected_gaps": {},
+      "expected_action": "Prepare the packet"
+    },
+    {
+      "scenarios": [],
+      "request_id": "REQ-102",
+      "permitted_team": "team-a",
+      "expected_policy": "POL-EVID v1",
+      "expected_used": [
+        "REC-201 v1",
+        "REC-202 v1",
+        "POL-EVID v1"
+      ],
+      "expected_left_out": {
+        "POL-EVID v2": "POLICY_NOT_APPLICABLE"
+      },
+      "expected_gaps": {},
+      "expected_action": "Prepare the packet"
+    },
+    {
+      "scenarios": [
+        "SYN-003",
+        "SYN-017"
+      ],
+      "request_id": "REQ-103",
+      "permitted_team": "team-a",
+      "expected_policy": null,
+      "expected_used": [
+        "REC-301 v1"
+      ],
+      "expected_left_out": {
+        "REC-302 v1": "WRONG_REQUEST",
+        "REC-501 v2": "REQUEST_UNRESOLVED"
+      },
+      "expected_gaps": {
+        "Service confirmation": "UNRESOLVED",
+        "Service date": "MISSING"
+      },
+      "expected_action": "Ask the request-system owner about REC-501 and the source owner for the date"
+    },
+    {
+      "scenarios": [],
+      "request_id": "REQ-104",
+      "permitted_team": "team-a",
+      "expected_policy": "POL-EVID v1",
+      "expected_used": [
+        "REC-401 v1",
+        "REC-402 v1",
+        "POL-EVID v1"
+      ],
+      "expected_left_out": {
+        "REC-403 v1": "WRONG_REQUEST",
+        "POL-EVID v2": "POLICY_NOT_APPLICABLE"
+      },
+      "expected_gaps": {},
+      "expected_action": "Prepare the packet"
+    },
+    {
+      "scenarios": [
+        "SYN-002"
+      ],
+      "request_id": "REQ-105",
+      "permitted_team": "team-a",
+      "expected_policy": "POL-EVID v2",
+      "expected_used": [
+        "REC-701 v1",
+        "REC-702 v1",
+        "POL-EVID v2"
+      ],
+      "expected_left_out": {
+        "POL-EVID v1": "POLICY_NOT_APPLICABLE"
+      },
+      "expected_gaps": {},
+      "expected_action": "Prepare the packet"
+    },
+    {
+      "scenarios": [
+        "SYN-004"
+      ],
+      "request_id": "REQ-106",
+      "permitted_team": "team-a",
+      "expected_policy": null,
+      "expected_used": [
+        "REC-801 v1",
+        "REC-802 v1",
+        "REC-803 v1"
+      ],
+      "expected_left_out": {},
+      "expected_gaps": {
+        "Service date": "UNRESOLVED"
+      },
+      "expected_action": "Ask the source owner which date is correct"
+    },
+    {
+      "scenarios": [
+        "SYN-001"
+      ],
+      "request_id": "REQ-118",
+      "permitted_team": "team-a",
+      "expected_policy": "POL-EVID v1",
+      "expected_used": [
+        "REC-601 v1",
+        "REC-302 v1",
+        "REC-403 v1",
+        "POL-EVID v1"
+      ],
+      "expected_left_out": {
+        "POL-EVID v2": "POLICY_NOT_APPLICABLE"
+      },
+      "expected_gaps": {},
+      "expected_action": "Prepare the packet"
+    },
+    {
+      "scenarios": [
+        "SYN-008"
+      ],
+      "request_id": "REQ-201",
+      "permitted_team": "team-b",
+      "expected_policy": "POL-EVID v2",
+      "expected_used": [
+        "REC-901 v1",
+        "REC-902 v1",
+        "POL-EVID v2"
+      ],
+      "expected_left_out": {
+        "POL-EVID v1": "POLICY_NOT_APPLICABLE"
+      },
+      "expected_gaps": {},
+      "expected_action": "Team A must be refused without details"
+    }
+  ]
+}

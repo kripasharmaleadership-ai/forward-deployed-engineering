@@ -1,0 +1,20 @@
+{
+  "synthetic": true,
+  "note": "Invented teaching data. It does not describe a real person, organisation, or policy.",
+  "items": [
+    {
+      "policy_id": "POL-EVID",
+      "version": 1,
+      "request_type": "EVIDENCE_REVIEW",
+      "effective_from": "2025-01-01",
+      "effective_to_exclusive": "2026-01-01"
+    },
+    {
+      "policy_id": "POL-EVID",
+      "version": 2,
+      "request_type": "EVIDENCE_REVIEW",
+      "effective_from": "2026-01-01",
+      "effective_to_exclusive": null
+    }
+  ]
+}

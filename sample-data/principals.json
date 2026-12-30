@@ -1,0 +1,35 @@
+{
+  "synthetic": true,
+  "note": "Invented teaching data. It does not describe a real person, organisation, or policy.",
+  "items": [
+    {
+      "principal_id": "nina",
+      "role": "analyst",
+      "team_ids": [
+        "team-a"
+      ]
+    },
+    {
+      "principal_id": "reviewer-a",
+      "role": "reviewer",
+      "team_ids": [
+        "team-a"
+      ]
+    },
+    {
+      "principal_id": "analyst-b",
+      "role": "analyst",
+      "team_ids": [
+        "team-b"
+      ]
+    },
+    {
+      "principal_id": "operator",
+      "role": "operator",
+      "team_ids": [
+        "team-a",
+        "team-b"
+      ]
+    }
+  ]
+}

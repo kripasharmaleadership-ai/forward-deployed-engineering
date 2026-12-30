@@ -1,0 +1,70 @@
+{
+  "synthetic": true,
+  "note": "Invented teaching data. It does not describe a real person, organisation, or policy.",
+  "items": [
+    {
+      "request_id": "REQ-101",
+      "team_id": "team-a",
+      "request_type": "EVIDENCE_REVIEW",
+      "received_at": "2026-02-16T09:00:00Z",
+      "service_date": "2026-02-10",
+      "service_date_status": "CONFIRMED"
+    },
+    {
+      "request_id": "REQ-102",
+      "team_id": "team-a",
+      "request_type": "EVIDENCE_REVIEW",
+      "received_at": "2026-02-26T09:00:00Z",
+      "service_date": "2025-12-18",
+      "service_date_status": "CONFIRMED"
+    },
+    {
+      "request_id": "REQ-103",
+      "team_id": "team-a",
+      "request_type": "EVIDENCE_REVIEW",
+      "received_at": "2026-03-02T09:00:00Z",
+      "service_date": null,
+      "service_date_status": "UNKNOWN"
+    },
+    {
+      "request_id": "REQ-104",
+      "team_id": "team-a",
+      "request_type": "EVIDENCE_REVIEW",
+      "received_at": "2026-02-27T09:00:00Z",
+      "service_date": "2025-12-18",
+      "service_date_status": "CONFIRMED"
+    },
+    {
+      "request_id": "REQ-105",
+      "team_id": "team-a",
+      "request_type": "EVIDENCE_REVIEW",
+      "received_at": "2026-01-08T09:00:00Z",
+      "service_date": "2026-01-01",
+      "service_date_status": "CONFIRMED"
+    },
+    {
+      "request_id": "REQ-106",
+      "team_id": "team-a",
+      "request_type": "EVIDENCE_REVIEW",
+      "received_at": "2026-01-09T09:00:00Z",
+      "service_date": null,
+      "service_date_status": "DISPUTED"
+    },
+    {
+      "request_id": "REQ-118",
+      "team_id": "team-a",
+      "request_type": "EVIDENCE_REVIEW",
+      "received_at": "2026-01-05T09:00:00Z",
+      "service_date": "2025-12-15",
+      "service_date_status": "CONFIRMED"
+    },
+    {
+      "request_id": "REQ-201",
+      "team_id": "team-b",
+      "request_type": "EVIDENCE_REVIEW",
+      "received_at": "2026-01-12T09:00:00Z",
+      "service_date": "2026-01-07",
+      "service_date_status": "CONFIRMED"
+    }
+  ]
+}

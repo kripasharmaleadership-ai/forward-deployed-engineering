@@ -1,0 +1,28 @@
+{
+  "synthetic": true,
+  "note": "Invented teaching data. It does not describe a real person, organisation, or policy.",
+  "items": [
+    {
+      "document_id": "REC-402",
+      "document_version": 2,
+      "document_type": "service_confirmation",
+      "request_id": "REQ-104",
+      "team_id": "team-a",
+      "updated_at": "2026-03-05T15:00:00Z",
+      "passages": [
+        {
+          "passage_id": "p1",
+          "text": "This confirmation is for request REQ-104."
+        },
+        {
+          "passage_id": "p2",
+          "text": "Service date: 18 December 2025."
+        },
+        {
+          "passage_id": "p3",
+          "text": "Correction: the location code was updated. The service date did not change."
+        }
+      ]
+    }
+  ]
+}

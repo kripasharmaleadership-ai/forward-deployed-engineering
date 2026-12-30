@@ -24,7 +24,7 @@ Local mock identity is a development harness only. Hosted access needs real auth
 ## Journeys
 
 J1: Nina opens an authorised request, inspects sources, generates a draft, verifies claims/excerpts, and submits a revision. The reviewer can inspect the exact source snapshot used.
-J2: A service date or source is missing. The packet lists the gap, responsible role, and next step. It never invents a value. A partial packet may be submitted with explicitly acknowledged unresolved gaps; the reviewer sees it as partial.
+J2: A service date or source is missing. The packet lists the gap, responsible role, and next step. It never invents a value. A partial packet may be submitted with explicitly acknowledged unresolved gaps; the reviewer sees it as partial. Chapter 4 agrees this in the story. Finishing the review does not make the evidence complete and does not close the underlying request.
 J3: The reviewer returns a packet with a specific reason. Nina creates a new revision, preserves the original, changes only supported content, and resubmits. Review acknowledgement means packet review completed; it is not claim approval.
 
 ## Excluded records
