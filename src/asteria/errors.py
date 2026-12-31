@@ -34,6 +34,78 @@ class NotEvidenceError(AsteriaError):
     next_action = "Do not use this record. Run the evidence command to see any open gap."
 
 
+class ForbiddenActionError(AsteriaError):
+    """The user may see this packet, but their role may not do this."""
+
+    code = "FORBIDDEN_ACTION"
+    next_action = "Ask someone with the right role to do this."
+
+
+class RevisionConflictError(AsteriaError):
+    code = "REVISION_CONFLICT"
+    next_action = "Reload the latest version before saving."
+
+    def __init__(self) -> None:
+        super().__init__("This packet changed while you were working. Nothing was saved.")
+
+
+class InvalidStateError(AsteriaError):
+    code = "INVALID_STATE"
+    next_action = "Reload the packet to see its current state."
+
+
+class EvidenceChangedError(AsteriaError):
+    code = "EVIDENCE_CHANGED"
+    next_action = "Prepare the draft again, check the gaps, and then submit."
+
+
+class SourceNotCheckedError(AsteriaError):
+    """We could not look, so there is no known gap that a person could acknowledge."""
+
+    code = "SOURCE_NOT_CHECKED"
+    next_action = "Import the documents again, then prepare the draft again."
+
+
+class GapsNotAcknowledgedError(AsteriaError):
+    code = "GAPS_NOT_ACKNOWLEDGED"
+    next_action = "Read and confirm every gap in the list, then submit again."
+
+
+class InputError(AsteriaError):
+    code = "INVALID_INPUT"
+    next_action = "Correct the value and try again."
+
+
+class KeyReusedError(AsteriaError):
+    code = "IDEMPOTENCY_CONFLICT"
+    next_action = "Reload the page and try again."
+
+
+class ContentWithheldError(AsteriaError):
+    code = "CONTENT_WITHHELD"
+    next_action = "Return the packet, or ask your team lead about access."
+
+
+class ProviderUnavailableError(AsteriaError):
+    code = "PROVIDER_UNAVAILABLE"
+    next_action = "Any saved draft is unchanged. Try again later."
+    retryable = True
+
+
+class OutputValidationError(AsteriaError):
+    """The draft failed a check. `reason` is a safe code and never contains the draft."""
+
+    code = "OUTPUT_VALIDATION_FAILED"
+    next_action = "Any saved draft is unchanged. Try again, or prepare the packet by hand."
+    retryable = True
+
+    def __init__(self, reason: str) -> None:
+        super().__init__(
+            "The draft could not be verified against its sources. No new draft was saved."
+        )
+        self.reason = reason
+
+
 class SyncConflictError(AsteriaError):
     code = "SYNC_CONFLICT"
     next_action = "Wait for the other import to finish, then run the import again."

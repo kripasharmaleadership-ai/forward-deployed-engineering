@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>{{ packet.request_id }}, revision {{ packet.revision }}</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;max-width:50rem;margin:2rem auto;padding:0 1rem}blockquote{border-left:3px solid #1f5f85;margin:.5rem 0;padding-left:.8rem}.note{white-space:pre-wrap}.small{color:#4a5a68;font-size:.9rem}</style>
+</head>
+<body>
+<p><strong>Invented data for local practice.</strong> This is a copy. The application holds the current state.</p>
+<h1>{{ packet.request_id }}: evidence packet, revision {{ packet.revision }}</h1>
+<p>{{ packet.lifecycle|words }}. {{ packet.completeness|words }}. A finished review does not approve a claim.</p>
+{% if packet.review and packet.review.reason %}<h2>Reviewer's reason</h2><p class="note">{{ packet.review.reason }}</p>{% endif %}
+{% include "_packet_body.html" %}
+</body>
+</html>

@@ -1,13 +1,15 @@
-"""Commands for the Chapter 4 exercise. Run `asteria --help` to see them."""
+"""Commands for the chapter exercises. Run `asteria --help` to see them."""
 
 import argparse
 import sys
 
+import uvicorn
 from sqlalchemy import Engine, inspect
 
 from asteria.adapters.synthetic import SIMULATIONS, SOURCE_NAME, build_source
 from asteria.config import Settings
 from asteria.errors import AsteriaError, ConfigurationError, NotFoundError
+from asteria.main import HOST, create_app
 from asteria.services.evidence import EvidenceService
 from asteria.services.seed import seed
 from asteria.services.sync import sync
@@ -17,7 +19,7 @@ from asteria.storage.database import connect, migrate, reset
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="asteria",
-        description="Prove one data path with invented records and a synthetic document service.",
+        description="Prepare evidence packets with invented records and a synthetic source.",
     )
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("setup", help="create the tables and load the invented people and requests")
@@ -40,6 +42,9 @@ def _parser() -> argparse.ArgumentParser:
     quote.add_argument("passage_id")
     quote.add_argument("--request", required=True)
     quote.add_argument("--as", dest="user", required=True, help="invented user, such as nina")
+
+    web = commands.add_parser("web", help="open the web pages and API to this computer only")
+    web.add_argument("--port", type=int, default=8000)
 
     wipe = commands.add_parser("reset", help="delete every row in the local database")
     wipe.add_argument("--confirm", metavar="DATABASE_NAME")
@@ -64,6 +69,8 @@ def main(argv: list[str] | None = None) -> int:
 def _run(args: argparse.Namespace, settings: Settings, engine: Engine) -> None:
     if args.command != "setup" and not inspect(engine).has_table("sync_state"):
         raise ConfigurationError("The database has no tables yet.", "Run: asteria setup")
+    if args.command == "web" and not inspect(engine).has_table("packets"):
+        raise ConfigurationError("The database needs the newer tables.", "Run: asteria setup")
     match args.command:
         case "setup":
             migrate(engine)
@@ -90,6 +97,9 @@ def _run(args: argparse.Namespace, settings: Settings, engine: Engine) -> None:
             _print_evidence(EvidenceService(engine, SOURCE_NAME), args.user, args.request_id)
         case "passage":
             _print_passage(EvidenceService(engine, SOURCE_NAME), args)
+        case "web":
+            print(f"Open http://{HOST}:{args.port} (stop with Ctrl+C)", flush=True)
+            uvicorn.run(create_app(engine), host=HOST, port=args.port, access_log=False)
         case "reset":
             reset(engine, settings, args.confirm)
             print(f"Every row in '{settings.db_name}' was deleted. Run: asteria setup")

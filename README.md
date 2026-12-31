@@ -5,8 +5,8 @@ The companion project for ***The Forward Deployed Engineer: Bridging the Gap —
 A forward deployed engineer (FDE) works beside the people who have a problem, finds out what is really wrong, and builds something they can use and trust. This repository follows one fictional engagement from the first conversation to the final handoff.
 
 > [!IMPORTANT]
-> **Project status: the first part works. The full application is not built yet.**
-> You can import invented documents, see which ones support a request, and see what is missing. This works from the command line. There is no web page, packet, review step, or AI model yet. The diagrams below show the planned design. See [project status](docs/15-project-status.md) for progress.
+> **Project status: the first version works on one computer, with invented data.**
+> You can prepare an evidence packet, submit it, review it, and correct it in a browser. A fixed template writes the drafts. There is no AI model, sign-in, or connection to a real system. The diagrams below also show planned parts. See [project status](docs/15-project-status.md) for progress.
 
 **On this page:** [The story](#the-story) · [What it will do](#what-the-application-will-do) · [How it works](#how-it-works) · [Architecture](#architecture) · [Roadmap](#roadmap) · [Get started](#get-started) · [Chapter map](#chapter-map) · [Documentation](#documentation)
 
@@ -130,18 +130,19 @@ flowchart TD
     M7 --> M8[M8 Adoption and handoff]
 ```
 
-M0 and M1 are built and tested on Windows. M3 is the first one that will give you an application to use in the browser. The [build plan](docs/09-build-plan.md) lists the evidence each milestone needs before it counts as done.
+M0 to M3 are built and tested on Windows. M3 is the first one that you can use in a browser. The [build plan](docs/09-build-plan.md) lists the evidence each milestone needs before it counts as done.
 
 ## Get started
 
 ### Try the chapter exercises
 
-Four exercises are ready. Chapters 1 to 3 need no code. Chapter 4 runs the first part of the application.
+Five exercises are ready. Chapters 1 to 3 need no code. Chapters 4 and 5 run the application.
 
 - [Chapter 1](chapters/ch01/README.md): write the purpose, map who decides, and turn open questions into tasks.
 - [Chapter 2](chapters/ch02/README.md): study three invented cases and recommend what the team should do next.
 - [Chapter 3](chapters/ch03/README.md): turn a full inbox into a clear promise, and try the Friday demo.
 - [Chapter 4](chapters/ch04/README.md): agree what the data means, then prove one path from a source to a request.
+- [Chapter 5](chapters/ch05/README.md): turn the demo into a working journey, then try to break it.
 
 Each one has blank templates and Arjun's completed version. The Chapter 3 demo is a single page with invented records. It is not the application.
 
@@ -154,7 +155,7 @@ You only need a browser. A good first path is:
 3. [Product requirements](docs/03-product-requirements.md): what the first release must do
 4. [Data and fixtures](docs/05-data-and-fixtures.md): the 18 test scenarios and which chapter data they use
 
-### Run the first part
+### Run the application
 
 You need Python 3.12 or 3.13, Git, and PostgreSQL 17. Follow the [Chapter 4 setup](chapters/ch04/README.md#set-it-up). Then try:
 
@@ -163,6 +164,8 @@ asteria evidence REQ-103 --as nina
 ```
 
 The result shows which record was used, which two were left out and why, and what is still missing.
+
+To use the pages, run `asteria web` and open <http://127.0.0.1:8000>. [Chapter 5](chapters/ch05/README.md#part-b-use-the-first-version) has two journeys to follow.
 
 ### Build it yourself
 
@@ -183,7 +186,7 @@ Then follow [START_HERE.md](START_HERE.md), which has prompts ready to copy. The
 | [2](chapters/ch02/README.md) | Before You Build — Find the Problem Worth Solving | Discovery brief and user journeys |
 | [3](chapters/ch03/README.md) | Make a Promise You Can Keep — Scope the First Release | Charter, backlog, decision record, and paper demo |
 | [4](chapters/ch04/README.md) | The Data Is Not Ready — Work with Enterprise Reality | Source connector, version and access checks |
-| 5 | The First Useful Version — Build the Whole Workflow | Working interface, API, and citations |
+| [5](chapters/ch05/README.md) | The First Useful Version — Build the Whole Workflow | Working interface, API, and citations |
 | 6 | When AI Can Act — Set Limits on Agents | Simulated action with human approval |
 | 7 | A Good Demo Is Not Enough — Prove the System Works | Evaluation runner and scorecard |
 | 8 | Trust Has Boundaries — Security, Compliance, and Human Control | Permission tests and threat model |
@@ -192,7 +195,7 @@ Then follow [START_HERE.md](START_HERE.md), which has prompts ready to copy. The
 | 11 | Leave Without Leaving a Dependency — Handoff and Reuse | Maintainer exercise, backup and restore |
 | 12 | Your Next Engagement — Demonstrate Your Readiness | Portfolio guide and first-engagement plan |
 
-The material for Chapters 1 to 4 is ready to try. The other outputs are planned. Each chapter will get a Git tag after its material has been built and checked. The [full chapter map](docs/02-chapter-map.md) has the details.
+The material for Chapters 1 to 5 is ready to try. The other outputs are planned. Each chapter will get a Git tag after its material has been built and checked. The [full chapter map](docs/02-chapter-map.md) has the details.
 
 ## Documentation
 

@@ -73,6 +73,7 @@ class Document:
     request_id: str | None
     case_reference: str | None
     passages: tuple[Passage, ...]
+    content_hash: str = ""
 
     @property
     def label(self) -> str:

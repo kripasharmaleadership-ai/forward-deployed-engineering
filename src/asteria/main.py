@@ -1,0 +1,143 @@
+"""Put the parts together and serve them on this computer only."""
+
+import logging
+import traceback
+from collections.abc import AsyncIterator, Awaitable, Callable
+from contextlib import asynccontextmanager
+from pathlib import Path
+
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse, Response
+from fastapi.staticfiles import StaticFiles
+from sqlalchemy import Engine, text
+from sqlalchemy.exc import SQLAlchemyError
+from starlette.exceptions import HTTPException
+from starlette.middleware.trustedhost import TrustedHostMiddleware
+
+from asteria.adapters.mock_provider import MockProvider
+from asteria.adapters.provider import DraftProvider
+from asteria.adapters.synthetic import SOURCE_NAME
+from asteria.api import routes
+from asteria.api.common import USER_COOKIE, error_body, status_of
+from asteria.errors import AsteriaError, InputError, NotFoundError
+from asteria.services.evidence import EvidenceService
+from asteria.services.packets import PacketService
+from asteria.trace import start_trace, trace_id
+from asteria.web import pages
+
+log = logging.getLogger("asteria")
+HOST = "127.0.0.1"
+HEADERS = {
+    "Content-Security-Policy": "default-src 'none'; style-src 'self'; form-action 'self'; "
+    "base-uri 'none'; frame-ancestors 'none'",
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "same-origin",
+    "Cache-Control": "no-store",
+}
+
+
+class InternalError(AsteriaError):
+    code = "INTERNAL"
+    next_action = "Try again. If it happens again, contact support with this reference."
+    retryable = True
+
+
+class OtherSiteError(AsteriaError):
+    code = "OTHER_SITE"
+    next_action = "Open this application directly and try again."
+
+
+def create_app(engine: Engine, provider: DraftProvider | None = None) -> FastAPI:
+    evidence = EvidenceService(engine, SOURCE_NAME)
+    packets = PacketService(engine, evidence, provider or MockProvider())
+
+    @asynccontextmanager
+    async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+        packets.interrupt_unfinished()
+        yield
+
+    # The interactive API pages load scripts from the internet, so they are turned off.
+    app = FastAPI(
+        title="Asteria Evidence Assistant (invented data, local practice only)",
+        version="0.2.0",
+        docs_url=None,
+        redoc_url=None,
+        openapi_url="/api/v1/openapi.json",
+        lifespan=lifespan,
+    )
+    app.state.evidence = evidence
+    app.state.packets = packets
+    app.include_router(routes.router)
+    app.include_router(pages.router)
+    app.mount("/static", StaticFiles(directory=Path(pages.__file__).parent / "static"))
+
+    @app.get("/health/live")
+    def live() -> dict[str, str]:
+        return {"status": "ok"}
+
+    @app.get("/health/ready")
+    def ready() -> JSONResponse:
+        try:
+            with engine.connect() as connection:
+                connection.execute(text("SELECT 1 FROM packets LIMIT 1"))
+        except SQLAlchemyError:
+            return JSONResponse({"status": "unavailable"}, 503)
+        return JSONResponse({"status": "ok"})
+
+    def report(request: Request, error: AsteriaError, status: int) -> Response:
+        if request.url.path.startswith("/api/"):
+            return JSONResponse(error_body(error).model_dump(), status)
+        page = pages.error_page(error, request.cookies.get(USER_COOKIE))
+        page.status_code = status
+        return page
+
+    @app.exception_handler(AsteriaError)
+    async def expected(request: Request, error: AsteriaError) -> Response:
+        return report(request, error, status_of(error))
+
+    @app.exception_handler(RequestValidationError)
+    async def invalid(request: Request, error: RequestValidationError) -> Response:
+        # Name the fields, but do not repeat the values.
+        fields = sorted({".".join(str(p) for p in e["loc"][1:]) for e in error.errors()})
+        problem = InputError(f"Check these values: {', '.join(f for f in fields if f) or 'body'}.")
+        return report(request, problem, 422)
+
+    @app.exception_handler(HTTPException)
+    async def http_problem(request: Request, error: HTTPException) -> Response:
+        if error.status_code == 404:
+            return report(request, NotFoundError("This page was not found."), 404)
+        return report(request, InputError("This request is not supported."), error.status_code)
+
+    @app.middleware("http")
+    async def protect(
+        request: Request, call_next: Callable[[Request], Awaitable[Response]]
+    ) -> Response:
+        start_trace()
+        if _from_another_site(request):
+            response = report(request, OtherSiteError("Another site sent this action."), 403)
+        else:
+            try:
+                response = await call_next(request)
+            except Exception as error:
+                # The message may contain a note or source text, so only the place is logged.
+                place = "".join(traceback.format_tb(error.__traceback__)[-3:])
+                log.error("%s %s\n%s", trace_id(), type(error).__name__, place)
+                response = report(request, InternalError("Something went wrong."), 500)
+        response.headers.update(HEADERS)
+        response.headers["X-Trace-Id"] = trace_id()
+        return response
+
+    # Refuse other host names, so that another website cannot point its name at this server.
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=[HOST, "localhost"])
+    return app
+
+
+def _from_another_site(request: Request) -> bool:
+    """The practice cookie is sent automatically, so check where each change comes from."""
+    if request.method in ("GET", "HEAD", "OPTIONS"):
+        return False
+    origin = request.headers.get("origin")
+    if origin is not None:
+        return origin != f"{request.url.scheme}://{request.headers.get('host', '')}"
+    return request.headers.get("sec-fetch-site", "none") not in ("none", "same-origin")

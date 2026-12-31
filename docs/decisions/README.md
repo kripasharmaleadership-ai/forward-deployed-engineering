@@ -9,3 +9,8 @@ These records explain choices in the application code. The decisions inside `cha
 | [0003](0003-unresolved-records-are-not-evidence.md) | Unresolved records are not evidence |
 | [0004](0004-save-the-place-with-the-page.md) | Save the import position together with the page |
 | [0005](0005-local-practice-users.md) | Practice users for local use only |
+| [0006](0006-packets-keep-a-copy.md) | A packet keeps a copy of its evidence |
+| [0007](0007-confirmed-gaps-belong-to-the-evidence.md) | Confirmed gaps belong to the evidence that was shown |
+| [0008](0008-one-change-number-and-action-keys.md) | Repeated clicks and old copies are different problems |
+| [0009](0009-check-every-draft.md) | Check every draft, including the mock |
+| [0010](0010-pages-without-javascript.md) | Pages from the server, without JavaScript |

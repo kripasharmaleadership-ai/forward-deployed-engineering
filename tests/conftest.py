@@ -10,12 +10,15 @@ from collections.abc import Iterator
 import pytest
 from sqlalchemy import Engine, create_engine, text
 
-from asteria.adapters.synthetic import SOURCE_NAME
+from asteria.adapters.mock_provider import MockProvider
+from asteria.adapters.synthetic import SOURCE_NAME, build_source
 from asteria.config import Settings
 from asteria.errors import ConfigurationError
 from asteria.services.evidence import EvidenceService
+from asteria.services.packets import PacketService
 from asteria.services.seed import seed
-from asteria.storage.database import connect, migrate
+from asteria.services.sync import sync
+from asteria.storage.database import connect, migrate, open_engine
 from asteria.storage.tables import Base
 
 
@@ -34,7 +37,9 @@ def database(settings: Settings) -> Iterator[Engine]:
     name = f"asteria_test_{secrets.token_hex(6)}"
     with admin.connect() as connection:
         connection.execute(text(f'CREATE DATABASE "{name}"'))
-    engine = create_engine(settings.database_url(name))
+        # A computer in another time zone must not change any date.
+        connection.execute(text(f"ALTER DATABASE \"{name}\" SET timezone = 'Asia/Kolkata'"))
+    engine = open_engine(settings.database_url(name))
     try:
         migrate(engine)
         yield engine
@@ -58,3 +63,15 @@ def db(database: Engine, settings: Settings) -> Engine:
 @pytest.fixture
 def evidence(db: Engine) -> EvidenceService:
     return EvidenceService(db, SOURCE_NAME)
+
+
+@pytest.fixture
+def stocked(db: Engine, settings: Settings) -> Engine:
+    """The database after one complete import."""
+    sync(db, build_source(settings.sample_data))
+    return db
+
+
+@pytest.fixture
+def packets(stocked: Engine, evidence: EvidenceService) -> PacketService:
+    return PacketService(stocked, evidence, MockProvider())

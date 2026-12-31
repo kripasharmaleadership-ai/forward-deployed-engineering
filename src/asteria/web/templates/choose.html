@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Choose a practice user{% endblock %}
+{% block content %}
+<h1>Choose a practice user</h1>
+<p>These people are invented. Anyone using this computer can choose any of them, so this is not a sign-in.</p>
+<form method="post" action="/practice-user" class="row">
+  {% for id, name in users.items() %}
+  <button name="user" value="{{ id }}">{{ name }}</button>
+  {% endfor %}
+</form>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ history.request_id }} history{% endblock %}
+{% block content %}
+<h1>{{ history.request_id }}: history</h1>
+<section>
+  <h2>Revisions</h2>
+  <ol>
+  {% for item in history.revisions %}
+    <li><a href="/packets/{{ history.packet_id }}?revision={{ item.revision }}">Revision {{ item.revision }}</a>: {{ item.lifecycle|words }}. {{ "Complete" if item.completeness == "COMPLETE" else "Partial" }}.
+      {% if item.submitted_at %}<br>Submitted {{ item.submitted_at|moment }}{% endif %}
+      {% if item.review and item.review.reason %}<br>Reviewer's reason: <q>{{ item.review.reason }}</q>{% endif %}
+    </li>
+  {% endfor %}
+  </ol>
+</section>
+<section>
+  <h2>Actions</h2>
+  <div class="scroll"><table>
+    <caption>Who did what, oldest first</caption>
+    <thead><tr><th scope="col">When</th><th scope="col">Who</th><th scope="col">Action</th><th scope="col">Revision</th></tr></thead>
+    <tbody>
+    {% for event in history.events %}<tr><td>{{ event.created_at|moment }}</td><td>{{ event.actor_id }}</td><td>{{ actions[event.event_type] }}{% if event.result == "FAILED" %} (failed, nothing saved){% endif %}</td><td>{{ event.revision or "None" }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+</section>
+<p><a href="/packets/{{ history.packet_id }}">Back to the packet</a></p>
+{% endblock %}

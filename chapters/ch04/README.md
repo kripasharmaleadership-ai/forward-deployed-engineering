@@ -159,6 +159,6 @@ Finish with [Test your judgement](test-your-judgement.md).
 
 ## What is still open
 
-The real document service has not been connected. Nobody has explained CASE-7731. There is no web page, packet, or review step yet.
+The real document service has not been connected. Nobody has explained CASE-7731. This chapter has no web page, packet, or review step.
 
-Chapter 5 connects these checks to a workflow that Nina can use.
+[Chapter 5](../ch05/README.md) connects these checks to a workflow that Nina can use.

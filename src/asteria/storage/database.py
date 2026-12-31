@@ -4,7 +4,7 @@ from pathlib import Path
 
 from alembic import command
 from alembic.config import Config
-from sqlalchemy import Connection, Engine, create_engine, text
+from sqlalchemy import URL, Connection, Engine, create_engine, text
 from sqlalchemy.exc import OperationalError
 
 from asteria.config import Settings
@@ -14,8 +14,17 @@ from asteria.storage.tables import Base
 MIGRATIONS = Path(__file__).parent / "migrations"
 
 
+def open_engine(url: URL) -> Engine:
+    return create_engine(
+        url,
+        # Without this, times arrive in the time zone of the computer that runs the database.
+        connect_args={"connect_timeout": 5, "options": "-c timezone=UTC"},
+        hide_parameters=True,  # Error messages must not contain notes or source text.
+    )
+
+
 def connect(settings: Settings, name: str | None = None) -> Engine:
-    engine = create_engine(settings.database_url(name), connect_args={"connect_timeout": 5})
+    engine = open_engine(settings.database_url(name))
     try:
         with engine.connect():
             pass

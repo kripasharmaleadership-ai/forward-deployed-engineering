@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% set editing = packet.lifecycle == "DRAFT" and not reviewer %}
+{% block title %}{{ packet.request_id }}, revision {{ packet.revision }}{% endblock %}
+{% block content %}
+<h1>{{ packet.request_id }}: evidence packet, revision {{ packet.revision }}</h1>
+<section class="status" role="status">
+  <p><strong>{{ packet.lifecycle|words }}</strong></p>
+  <p><strong>{{ packet.completeness|words }}</strong></p>
+  {% if packet.lifecycle == "REVIEWED" %}<p>The reviewer has finished checking this packet. This does not approve a claim{% if packet.completeness == "PARTIAL" %}, and the gaps are still open{% endif %}.</p>{% endif %}
+</section>
+{% if packet.revision != packet.latest_revision %}<p class="notice">You are reading an older revision. <a href="/packets/{{ packet.packet_id }}">Open revision {{ packet.latest_revision }}</a></p>{% endif %}
+{% if packet.review and packet.review.reason %}
+<section class="{{ 'gap' if packet.review.outcome == 'RETURNED' else '' }}"><h2>Reviewer's reason</h2><p class="note">{{ packet.review.reason }}</p><p class="small">{{ packet.review.reviewer_id }}, {{ packet.review.created_at|moment }}</p></section>
+{% endif %}
+{% if packet.evidence_changed %}
+<section class="gap"><h2>The evidence changed after this draft was prepared</h2>
+<p>Prepare the draft again before you submit it. Your note is kept.</p>
+<form method="post" action="/requests/{{ packet.request_id }}/draft">
+  <input type="hidden" name="key" value="{{ new_key() }}"><input type="hidden" name="expected_change" value="{{ packet.change }}">
+  <button class="main">Prepare the draft again</button>
+</form></section>
+{% endif %}
+{% include "_packet_body.html" %}
+{% if editing %}
+<section>
+  <h2>Add an explanation</h2>
+  <form method="post" action="/packets/{{ packet.packet_id }}/note">
+    <input type="hidden" name="expected_change" value="{{ packet.change }}">
+    <label for="note">Your note to the reviewer</label>
+    <textarea id="note" name="analyst_note" rows="3" maxlength="2000">{{ packet.analyst_note if typed is none else typed }}</textarea>
+    <button>Save the note</button>
+  </form>
+</section>
+<section>
+  <h2>Leave out a record</h2>
+  <p>Leaving out a required record opens a gap. It never makes a packet complete.</p>
+  {% for item in packet.snapshot.sources if item.document_type != "policy" %}
+  <form method="post" action="/packets/{{ packet.packet_id }}/records" class="row">
+    <input type="hidden" name="key" value="{{ new_key() }}"><input type="hidden" name="expected_change" value="{{ packet.change }}">
+    <input type="hidden" name="document_id" value="{{ item.document_id }}"><input type="hidden" name="version" value="{{ item.version }}">
+    <label for="why-{{ loop.index }}">Reason for leaving out {{ item.label }}</label>
+    <input id="why-{{ loop.index }}" name="reason" required maxlength="2000">
+    <button name="use" value="no">Leave out {{ item.label }}</button>
+  </form>
+  {% endfor %}
+  {% for item in packet.snapshot.exclusions if item.excluded_by != RULE %}
+  <form method="post" action="/packets/{{ packet.packet_id }}/records" class="row">
+    <input type="hidden" name="key" value="{{ new_key() }}"><input type="hidden" name="expected_change" value="{{ packet.change }}">
+    <input type="hidden" name="document_id" value="{{ item.document_id }}"><input type="hidden" name="version" value="{{ item.version }}">
+    <button name="use" value="yes">Use {{ item.label }} again</button>
+  </form>
+  {% endfor %}
+</section>
+<section>
+  <h2>Send to the reviewer</h2>
+  <form method="post" action="/packets/{{ packet.packet_id }}/submit">
+    <input type="hidden" name="key" value="{{ new_key() }}"><input type="hidden" name="expected_change" value="{{ packet.change }}">
+    {% if packet.snapshot.gaps %}
+    <fieldset><legend>Confirm that you know about each gap. This does not close it.</legend>
+    {% for gap in packet.snapshot.gaps %}
+      <label class="check"><input type="checkbox" name="gap" value="{{ gap.gap_id }}"> {{ gap.kind|words }}: {{ gap.item }}</label>
+    {% endfor %}
+    </fieldset>
+    {% endif %}
+    <button class="main">Submit revision {{ packet.revision }}{{ " as partial" if packet.snapshot.gaps else "" }}</button>
+  </form>
+</section>
+{% elif packet.lifecycle == "RETURNED" and not reviewer and packet.revision == packet.latest_revision %}
+<section>
+  <h2>Correct the packet</h2>
+  <p>Revision {{ packet.revision }} stays as it is. The correction becomes revision {{ packet.revision + 1 }}.</p>
+  <form method="post" action="/requests/{{ packet.request_id }}/draft">
+    <input type="hidden" name="key" value="{{ new_key() }}"><input type="hidden" name="expected_change" value="{{ packet.change }}">
+    <button class="main">Start revision {{ packet.revision + 1 }}</button>
+  </form>
+</section>
+{% elif packet.lifecycle == "SUBMITTED" and reviewer %}
+<section>
+  <h2>Your review of revision {{ packet.revision }}</h2>
+  <form method="post" action="/packets/{{ packet.packet_id }}/review">
+    <input type="hidden" name="key" value="{{ new_key() }}"><input type="hidden" name="revision" value="{{ packet.revision }}">
+    <label for="reason">What needs to be corrected? (needed when you return the packet)</label>
+    <textarea id="reason" name="reason" rows="3" maxlength="2000">{{ typed or "" }}</textarea>
+    <div class="row">
+      <button name="outcome" value="RETURNED">Return for correction</button>
+      <button class="main" name="outcome" value="REVIEWED">Finish the review</button>
+    </div>
+    <p class="small">Finishing the review does not approve a claim or close the request.</p>
+  </form>
+</section>
+{% endif %}
+<p class="row">
+  <a href="/requests/{{ packet.request_id }}">Request</a>
+  <a href="/packets/{{ packet.packet_id }}/history">History</a>
+  <a href="/api/v1/packets/{{ packet.packet_id }}/export?format=html&amp;revision={{ packet.revision }}">Download as a page</a>
+  <a href="/api/v1/packets/{{ packet.packet_id }}/export?format=json&amp;revision={{ packet.revision }}">Download as JSON</a>
+</p>
+{% endblock %}

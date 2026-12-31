@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% set report = view.report %}
+{% block title %}{{ report.request.request_id }}{% endblock %}
+{% block content %}
+<h1>{{ report.request.request_id }}</h1>
+<section>
+  <h2>Dates and policy</h2>
+  <dl>
+    <dt>Received</dt><dd>{{ report.request.received_at|day }}</dd>
+    <dt>Service date</dt><dd>{{ report.request.service_date|day if report.request.service_date else report.request.service_date_status|words|capitalize }}</dd>
+    <dt>Policy version</dt><dd>{{ report.policy.selected.label if report.policy.selected else "None chosen" }}. {{ report.policy.reason }}</dd>
+    <dt>Document service</dt><dd>{% if view.source_checked %}Checked {{ view.last_success_at|moment }}{% else %}<strong>The last check did not finish.</strong> Last complete check: {{ view.last_success_at|moment }}{% endif %}</dd>
+  </dl>
+</section>
+<section>
+  <h2>Next step</h2>
+  {% if packet %}
+  <p role="status">Packet revision {{ packet.revision }}: {{ packet.lifecycle|words }}.</p>
+  <p><a class="button" href="/packets/{{ packet.packet_id }}">Open the packet</a></p>
+  {% elif reviewer %}
+  <p role="status">There is no packet to review yet.</p>
+  {% else %}
+  <form method="post" action="/requests/{{ report.request.request_id }}/draft">
+    <input type="hidden" name="key" value="{{ new_key() }}">
+    <button class="main">Prepare a draft packet</button>
+  </form>
+  {% endif %}
+</section>
+<div class="columns">
+  <section>
+    <h2>Records that support this request</h2>
+    <ul>
+    {% for document in report.used %}
+      <li><strong>{{ document.label }}</strong> ({{ document.document_type|words }})
+        {% for passage in document.passages %}<blockquote>{{ passage.text }}</blockquote>{% endfor %}
+      </li>
+    {% else %}<li>None yet</li>{% endfor %}
+    </ul>
+  </section>
+  <section>
+    <h2>Left out, and why</h2>
+    <ul>
+    {% for item in report.left_out %}<li><strong>{{ item.label }}</strong><br>{{ item.reason }}</li>{% else %}<li>Nothing</li>{% endfor %}
+    </ul>
+  </section>
+</div>
+<section class="{{ 'gap' if report.gaps else '' }}">
+  <h2>Gaps</h2>
+  <ul>
+  {% for gap in report.gaps %}<li><strong>{{ gap.kind|words }}: {{ gap.item }}</strong><br>Who can help: {{ gap.owner }}<br>Next: {{ gap.next_action }}</li>{% else %}<li>All required evidence is present.</li>{% endfor %}
+  </ul>
+</section>
+{% endblock %}

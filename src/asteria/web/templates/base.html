@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Evidence Assistant{% endblock %}</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<div class="banner"><strong>Local practice.</strong> All records are invented. Drafts come from a fixed template (mock mode), not from an AI model.</div>
+<header>
+  <a class="home" href="/">Evidence Assistant</a>
+  {% if user %}
+  <span>Practice user: <strong>{{ users.get(user, user) }}</strong> (not a sign-in) <a href="/practice-user">Change</a></span>
+  {% endif %}
+</header>
+<main id="main">
+{% if error %}
+<section class="error" role="alert">
+  <h2>{{ error.message }}</h2>
+  <p>{{ error.next_action }}</p>
+  <p class="small">Code: {{ error.code }}. Reference: {{ error.trace_id }}</p>
+</section>
+{% endif %}
+{% block content %}{% endblock %}
+</main>
+</body>
+</html>

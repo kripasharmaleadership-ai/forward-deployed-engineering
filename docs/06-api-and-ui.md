@@ -17,6 +17,17 @@ Implement `/api/v1` routes and document actual examples in generated OpenAPI and
 | GET /health/live | Process liveness | No secrets or internal errors |
 | GET /health/ready | Database/config readiness | Sanitised failure state |
 
+### What was built, and why it differs
+
+- `expected_revision` became `expected_change`. It is a number that grows with every change, because two edits can happen inside one revision.
+- `GET /packets/{id}/history` was added for the history view.
+- A correction uses `POST /requests/{id}/drafts`. After a return, a successful draft starts the next revision.
+- `POST /packets/{id}/reviews` also needs an `Idempotency-Key`.
+- The passage route also needs `version` and `request_id`, because a passage is evidence only for one request.
+- `PATCH /packets/{id}/draft` changes only the analyst's note. Statements come from a checked draft.
+- A failed output check returns 502. Requests are not throttled, so 429 is not used.
+- `GET /openapi.json` is at `/api/v1/openapi.json`. The interactive pages are off.
+
 Use opaque IDs. A deliberate 404 response can conceal resource existence from unauthorised users; use it consistently. Distinguish forbidden action on a visible object (403) from unauthenticated access (401). Invalid payload 422; stale state/idempotency conflict 409; upstream unavailable 503; throttled requests 429. Include stable machine-readable error codes.
 
 ## Error envelope

@@ -1,6 +1,7 @@
 """Database tables. The constraints protect the same rules that the code checks."""
 
 from datetime import date, datetime
+from typing import Any
 
 from sqlalchemy import (
     ARRAY,
@@ -9,9 +10,12 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     ForeignKeyConstraint,
+    Identity,
     MetaData,
     Text,
+    UniqueConstraint,
 )
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
@@ -21,6 +25,7 @@ class Base(DeclarativeBase):
             "ck": "ck_%(table_name)s_%(constraint_name)s",
             "fk": "fk_%(table_name)s_%(referred_table_name)s",
             "pk": "pk_%(table_name)s",
+            "uq": "uq_%(table_name)s_%(column_0_name)s",
         }
     )
     type_annotation_map = {  # noqa: RUF012 - SQLAlchemy reads this as a class setting
@@ -28,6 +33,8 @@ class Base(DeclarativeBase):
         date: Date,
         datetime: DateTime(timezone=True),
         list[str]: ARRAY(Text),
+        dict[str, Any]: JSONB,
+        list[dict[str, Any]]: JSONB,
     }
 
 
@@ -139,3 +146,112 @@ class SyncStateRow(Base):
     failure_code: Mapped[str | None]
     last_attempt_at: Mapped[datetime]
     last_success_at: Mapped[datetime | None]
+
+
+class PacketRow(Base):
+    """One packet for one request. `change` grows with every change, so old edits are noticed."""
+
+    __tablename__ = "packets"
+    __table_args__ = (UniqueConstraint("request_id"),)
+
+    packet_id: Mapped[str] = mapped_column(primary_key=True)
+    request_id: Mapped[str] = mapped_column(ForeignKey("requests.request_id"))
+    revision: Mapped[int]
+    change: Mapped[int]
+
+
+class PacketRevisionRow(Base):
+    """A database trigger also stops changes to the content after it is submitted."""
+
+    __tablename__ = "packet_revisions"
+    __table_args__ = (
+        CheckConstraint("lifecycle IN ('DRAFT', 'SUBMITTED', 'RETURNED', 'REVIEWED')", "lifecycle"),
+        CheckConstraint("completeness IN ('COMPLETE', 'PARTIAL')", "completeness"),
+        CheckConstraint(
+            "(lifecycle = 'DRAFT') = (submitted_at IS NULL)", "submitted_at_matches_lifecycle"
+        ),
+    )
+
+    packet_id: Mapped[str] = mapped_column(ForeignKey("packets.packet_id"), primary_key=True)
+    revision: Mapped[int] = mapped_column(primary_key=True)
+    lifecycle: Mapped[str]
+    completeness: Mapped[str]
+    provider_mode: Mapped[str]
+    snapshot: Mapped[dict[str, Any]]
+    claims: Mapped[list[dict[str, Any]]]
+    analyst_note: Mapped[str]
+    note_by: Mapped[str | None]
+    acknowledged_gaps: Mapped[list[str]]
+    created_by: Mapped[str]
+    created_at: Mapped[datetime]
+    submitted_by: Mapped[str | None]
+    submitted_at: Mapped[datetime | None]
+
+
+class ReviewRow(Base):
+    __tablename__ = "reviews"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["packet_id", "revision"],
+            ["packet_revisions.packet_id", "packet_revisions.revision"],
+        ),
+        CheckConstraint("outcome IN ('REVIEWED', 'RETURNED')", "outcome"),
+        CheckConstraint("outcome = 'REVIEWED' OR btrim(reason) <> ''", "return_needs_reason"),
+    )
+
+    packet_id: Mapped[str] = mapped_column(primary_key=True)
+    revision: Mapped[int] = mapped_column(primary_key=True)
+    reviewer_id: Mapped[str]
+    outcome: Mapped[str]
+    reason: Mapped[str]
+    created_at: Mapped[datetime]
+
+
+class GenerationAttemptRow(Base):
+    """One try at drafting. A failed attempt leaves the saved draft alone."""
+
+    __tablename__ = "generation_attempts"
+    __table_args__ = (
+        CheckConstraint("status IN ('PENDING', 'SUCCEEDED', 'FAILED')", "status"),
+        CheckConstraint("(status = 'FAILED') = (failure_code IS NOT NULL)", "failure_code"),
+    )
+
+    attempt_id: Mapped[str] = mapped_column(primary_key=True)
+    request_id: Mapped[str] = mapped_column(ForeignKey("requests.request_id"))
+    started_by: Mapped[str]
+    mode: Mapped[str]
+    config_version: Mapped[str]
+    status: Mapped[str]
+    failure_code: Mapped[str | None]
+    started_at: Mapped[datetime]
+    finished_at: Mapped[datetime | None]
+
+
+class IdempotencyRow(Base):
+    """What one intended action did, so that a repeat returns the same answer."""
+
+    __tablename__ = "idempotency_keys"
+
+    principal_id: Mapped[str] = mapped_column(primary_key=True)
+    action: Mapped[str] = mapped_column(primary_key=True)
+    resource: Mapped[str] = mapped_column(primary_key=True)
+    key: Mapped[str] = mapped_column(primary_key=True)
+    payload_hash: Mapped[str]
+    outcome: Mapped[dict[str, Any]]
+    created_at: Mapped[datetime]
+
+
+class AuditEventRow(Base):
+    """The application only adds rows here. It holds no source text, notes, or reasons."""
+
+    __tablename__ = "audit_events"
+
+    event_id: Mapped[int] = mapped_column(Identity(always=True), primary_key=True)
+    request_id: Mapped[str] = mapped_column(ForeignKey("requests.request_id"))
+    team_id: Mapped[str]
+    actor_id: Mapped[str]
+    event_type: Mapped[str]
+    revision: Mapped[int | None]
+    result: Mapped[str]
+    trace_id: Mapped[str]
+    created_at: Mapped[datetime]

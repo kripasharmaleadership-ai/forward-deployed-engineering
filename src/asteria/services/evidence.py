@@ -1,5 +1,6 @@
 """Read evidence for one person and one request. Permission is part of every query."""
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import datetime
 
@@ -31,6 +32,22 @@ EVIDENCE_ROLES = {Role.ANALYST, Role.REVIEWER}
 
 
 @dataclass(frozen=True)
+class Principal:
+    role: Role
+    teams: list[str]
+
+
+@dataclass(frozen=True)
+class Access:
+    """A person who may open this request. Only `authorise` creates one."""
+
+    principal_id: str
+    role: Role
+    teams: list[str]
+    request: RequestRow
+
+
+@dataclass(frozen=True)
 class EvidenceView:
     report: EvidenceReport
     source_checked: bool
@@ -55,17 +72,18 @@ class EvidenceService:
 
     def report(self, principal_id: str, request_id: str) -> EvidenceView:
         with Session(self._engine) as session:
-            teams, row = self._authorise(session, principal_id, request_id)
-            return self._view(session, teams, row)
+            access = self.authorise(session, principal_id, request_id)
+            return self.view(session, access.teams, access.request)
 
     def passage(
         self, principal_id: str, request_id: str, document_id: str, version: int, passage_id: str
     ) -> PassageView:
         """Return one exact passage, but only if it is evidence for this request."""
         with Session(self._engine) as session:
-            teams, request = self._authorise(session, principal_id, request_id)
+            access = self.authorise(session, principal_id, request_id)
+            teams, request = access.teams, access.request
             newest = session.scalar(
-                self._newest(teams).where(SourceVersionRow.document_id == document_id)
+                self.newest(teams).where(SourceVersionRow.document_id == document_id)
             )
             row = session.scalar(
                 select(SourceVersionRow).where(
@@ -91,26 +109,34 @@ class EvidenceService:
                 newest.version if is_old else None,
             )
 
-    def _authorise(
-        self, session: Session, principal_id: str, request_id: str
-    ) -> tuple[list[str], RequestRow]:
-        principal = session.get(PrincipalRow, principal_id)
-        allowed = principal is not None and Role(principal.role) in EVIDENCE_ROLES
-        teams = principal.team_ids if principal and allowed else []
-        row = session.scalar(
-            select(RequestRow).where(
-                RequestRow.request_id == request_id, RequestRow.team_id.in_(teams)
-            )
+    def principal(self, session: Session, principal_id: str) -> Principal:
+        """A person whose role may open evidence. An operator's role may not."""
+        row = session.get(PrincipalRow, principal_id)
+        if row is None or Role(row.role) not in EVIDENCE_ROLES:
+            raise NotFoundError("There is nothing here that you can open.")
+        return Principal(Role(row.role), row.team_ids)
+
+    def authorise(
+        self, session: Session, principal_id: str, request_id: str, *, lock: bool = False
+    ) -> Access:
+        """Check role and team. With `lock`, other changes to this request must wait."""
+        try:
+            principal = self.principal(session, principal_id)
+        except NotFoundError:
+            raise NotFoundError("This request was not found.") from None
+        query = select(RequestRow).where(
+            RequestRow.request_id == request_id, RequestRow.team_id.in_(principal.teams)
         )
+        row = session.scalar(query.with_for_update() if lock else query)
         if row is None:
             raise NotFoundError("This request was not found.")
-        return teams, row
+        return Access(principal_id, principal.role, principal.teams, row)
 
     def _visible(self, teams: list[str]) -> ColumnElement[bool]:
         allowed = SourceVersionRow.team_id.in_([*teams, ALL_TEAMS])
         return and_(SourceVersionRow.source_system == self._source, allowed)
 
-    def _newest(self, teams: list[str]) -> Select[tuple[SourceVersionRow]]:
+    def newest(self, teams: list[str]) -> Select[tuple[SourceVersionRow]]:
         """The newest version of each document, if this user may see that version."""
         newest = (
             select(
@@ -133,14 +159,20 @@ class EvidenceService:
             .order_by(SourceVersionRow.document_id)
         )
 
-    def _view(self, session: Session, teams: list[str], row: RequestRow) -> EvidenceView:
+    def view(
+        self,
+        session: Session,
+        teams: list[str],
+        row: RequestRow,
+        excluded_by_hand: Mapping[str, str] | None = None,
+    ) -> EvidenceView:
         state = session.get(SyncStateRow, self._source)
         checked = state is not None and state.last_result == "SUCCEEDED"
         considered = select(EvidenceCandidateRow.document_id).where(
             EvidenceCandidateRow.request_id == row.request_id,
             EvidenceCandidateRow.source_system == self._source,
         )
-        records = self._newest(teams).where(
+        records = self.newest(teams).where(
             SourceVersionRow.document_type != DocumentType.POLICY,
             or_(
                 SourceVersionRow.request_id == row.request_id,
@@ -158,6 +190,7 @@ class EvidenceService:
             [_document(d) for d in session.scalars(policy_texts)],
             source_checked=checked,
             visible_request_ids=set(session.scalars(visible_requests)),
+            excluded_by_hand=excluded_by_hand,
         )
         return EvidenceView(report, checked, state.last_success_at if state else None)
 
@@ -170,7 +203,7 @@ class EvidenceService:
         newest: SourceVersionRow,
     ) -> None:
         label = f"{row.document_id} v{row.version}"
-        report = self._view(session, teams, request).report
+        report = self.view(session, teams, request).report
         if row.document_type == DocumentType.POLICY:
             belongs = report.policy.selected is not None and report.policy.selected.label == label
         else:
@@ -214,4 +247,5 @@ def _document(row: SourceVersionRow) -> Document:
         row.request_id,
         row.case_reference,
         tuple(Passage(p.passage_id, p.text) for p in row.passages),
+        row.content_hash,
     )

@@ -4,21 +4,25 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "asteria"
-version = "0.1.0"
+version = "0.2.0"
 description = "Teaching project for The Forward Deployed Engineer. Synthetic data only."
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.12"
 dependencies = [
     "alembic>=1.14,<2",
+    "fastapi>=0.115,<1",
+    "jinja2>=3.1.6,<4",
     "psycopg[binary]>=3.2,<4",
     "pydantic>=2.10,<3",
     "pydantic-settings>=2.7,<3",
+    "python-multipart>=0.0.20",
     "sqlalchemy>=2.0.36,<2.1",
+    "uvicorn>=0.34,<1",
 ]
 
 [project.optional-dependencies]
-dev = ["mypy>=1.14,<2", "pytest>=8.3,<10", "ruff>=0.9,<1"]
+dev = ["httpx>=0.28,<1", "mypy>=1.14,<2", "pytest>=8.3,<10", "ruff>=0.9,<1"]
 
 [project.scripts]
 asteria = "asteria.cli:main"
@@ -47,4 +51,4 @@ mypy_path = "src"
 plugins = ["pydantic.mypy"]
 
 [tool.setuptools.package-data]
-asteria = ["storage/migrations/*.mako"]
+asteria = ["storage/migrations/*.mako", "web/templates/*.html", "web/static/*.css"]

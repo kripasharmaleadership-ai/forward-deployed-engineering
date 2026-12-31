@@ -3,7 +3,7 @@
 The caller must pass only records that the user is allowed to see.
 """
 
-from collections.abc import Collection, Iterable
+from collections.abc import Collection, Iterable, Mapping
 from dataclasses import dataclass
 from enum import StrEnum
 
@@ -20,6 +20,8 @@ REQUIRED = {
     DocumentType.INTAKE: "Intake record",
     DocumentType.SERVICE_CONFIRMATION: "Service confirmation",
 }
+
+EXCLUDED_BY_HAND = "EXCLUDED_BY_ANALYST"
 
 
 class GapKind(StrEnum):
@@ -65,13 +67,19 @@ def assess(
     *,
     source_checked: bool,
     visible_request_ids: Collection[str],
+    excluded_by_hand: Mapping[str, str] | None = None,
 ) -> EvidenceReport:
+    by_hand = excluded_by_hand or {}
+    excluded_types: dict[DocumentType, str] = {}
     used: list[Document] = []
     left_out: list[LeftOut] = []
     unresolved_types: dict[DocumentType, str] = {}
 
     for document in documents:
-        if document.request_id == request.request_id:
+        if document.request_id == request.request_id and document.label in by_hand:
+            excluded_types[document.document_type] = document.label
+            left_out.append(LeftOut(document.label, EXCLUDED_BY_HAND, by_hand[document.label]))
+        elif document.request_id == request.request_id:
             used.append(document)
         elif document.request_id is None:
             unresolved_types[document.document_type] = document.label
@@ -80,7 +88,9 @@ def assess(
             left_out.append(_wrong_request(document, visible_request_ids))
 
     gaps = [
-        _missing_record(kind, name, source_checked, unresolved_types.get(kind))
+        _excluded_record(name, excluded_types[kind])
+        if kind in excluded_types
+        else _missing_record(kind, name, source_checked, unresolved_types.get(kind))
         for kind, name in REQUIRED.items()
         if not any(d.document_type is kind for d in used)
     ]
@@ -150,6 +160,15 @@ def _missing_record(
         )
     owner = "Policy owner" if kind is DocumentType.POLICY else "Source owner"
     return Gap(GapKind.MISSING, name, owner, f"Ask the {owner.lower()} for this record.")
+
+
+def _excluded_record(name: str, label: str) -> Gap:
+    return Gap(
+        GapKind.UNRESOLVED,
+        name,
+        "Source owner",
+        f"An analyst left out {label}. Ask the source owner for a record that can be used.",
+    )
 
 
 def _date_gaps(request: Request) -> list[Gap]:

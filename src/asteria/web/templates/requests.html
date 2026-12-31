@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Requests{% endblock %}
+{% block content %}
+<h1>Requests</h1>
+<div class="scroll">
+<table>
+  <caption>The requests that your team may open</caption>
+  <thead><tr><th scope="col">Request</th><th scope="col">Received</th><th scope="col">Service date</th><th scope="col">Packet</th><th scope="col">Evidence</th><th scope="col">Last change</th></tr></thead>
+  <tbody>
+  {% for item in page["items"] %}
+  <tr>
+    <th scope="row"><a href="/requests/{{ item.request_id }}">{{ item.request_id }}</a></th>
+    <td>{{ item.received_at|day }}</td>
+    <td>{{ item.service_date or item.service_date_status|words|capitalize }}</td>
+    <td>{% if item.packet_id %}<a href="/packets/{{ item.packet_id }}">Revision {{ item.revision }}</a>: {{ item.lifecycle|words }}{% else %}None yet{% endif %}</td>
+    <td>{% if item.completeness %}{{ "Complete" if item.completeness == "COMPLETE" else "Partial" }}{% if item.open_gaps %}, {{ item.open_gaps }} open {{ "gap" if item.open_gaps == 1 else "gaps" }}{% endif %}{% else %}Not drafted{% endif %}</td>
+    <td>{{ item.updated_at|moment if item.updated_at else "None" }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% if page.next_after %}<p><a href="/?after={{ page.next_after|urlencode }}">More requests</a></p>{% endif %}
+{% endblock %}

@@ -1,0 +1,45 @@
+{# Shared by the packet page and the exported file. #}
+{% set s = packet.snapshot %}
+<section>
+  <h2>Dates and policy</h2>
+  <dl>
+    <dt>Received</dt><dd>{{ s.received_on|day }}</dd>
+    <dt>Service date</dt><dd>{{ s.service_date|day if s.service_date else s.service_date_status|words|capitalize }}</dd>
+    <dt>Policy version</dt><dd>{{ s.policy or "None chosen" }}. {{ s.policy_reason }}</dd>
+    <dt>Sources last checked</dt><dd>{{ s.source_checked_at|moment }}{% if not s.source_checked %} (a later check did not finish){% endif %}</dd>
+  </dl>
+  {% if packet.newer_sources %}<p class="notice">A newer version exists: {{ packet.newer_sources|join(", ") }}. This packet still shows the text that was used.</p>{% endif %}
+  {% if packet.content_withheld %}<p class="notice">Some content of this packet is no longer available to you, so it is not shown.</p>{% endif %}
+</section>
+<section class="{{ 'gap' if s.gaps else '' }}">
+  <h2>Gaps</h2>
+  <ul>
+  {% for gap in s.gaps %}
+    <li><strong>{{ gap.kind|words }}: {{ gap.item }}</strong>{% if gap.gap_id in packet.acknowledged_gaps %} (confirmed by the analyst, still open){% endif %}<br>Who can help: {{ gap.owner }}<br>Next: {{ gap.next_action }}</li>
+  {% else %}<li>All required evidence is present.</li>{% endfor %}
+  </ul>
+</section>
+<section>
+  <h2>Statements and their sources</h2>
+  <p class="small">Prepared by the fixed template ({{ packet.provider_mode }} mode). The application checked that each quote matches its source. A person must judge whether the quote supports the statement.</p>
+  <ol>
+  {% for claim in packet.claims %}
+    <li class="claim"><p>{{ claim.statement }}</p>
+      <div>{% for quote in claim.citations %}<blockquote>{{ quote.quote }}<br><cite>{{ quote.label }}, passage {{ quote.passage_id }}</cite></blockquote>{% endfor %}</div>
+    </li>
+  {% else %}<li>No statements</li>{% endfor %}
+  </ol>
+</section>
+<section>
+  <h2>Analyst's note</h2>
+  {% if packet.analyst_note %}
+  <p class="note">{{ packet.analyst_note }}</p>
+  <p class="small">Written by {{ packet.note_by }}. This is not a quote from a source.</p>
+  {% else %}<p>No note</p>{% endif %}
+</section>
+<section>
+  <h2>Left out, and why</h2>
+  <ul>
+  {% for item in s.exclusions %}<li><strong>{{ item.label }}</strong>, left out by {{ "a fixed rule" if item.excluded_by == RULE else item.excluded_by }}<br>{{ item.reason }}</li>{% else %}<li>Nothing</li>{% endfor %}
+  </ul>
+</section>
