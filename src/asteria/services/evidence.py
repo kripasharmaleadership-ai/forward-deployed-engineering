@@ -109,9 +109,18 @@ class EvidenceService:
                 newest.version if is_old else None,
             )
 
-    def principal(self, session: Session, principal_id: str) -> Principal:
-        """A person whose role may open evidence. An operator's role may not."""
-        row = session.get(PrincipalRow, principal_id)
+    def principal(self, session: Session, principal_id: str, *, lock: bool = False) -> Principal:
+        """A person whose role may open evidence. An operator's role may not.
+
+        With `lock`, a change to this person's access waits until the caller has saved.
+        A change that was saved first is seen here. Two people's actions do not block each other.
+        """
+        row = session.get(
+            PrincipalRow,
+            principal_id,
+            with_for_update={"read": True} if lock else None,
+            populate_existing=lock,
+        )
         if row is None or Role(row.role) not in EVIDENCE_ROLES:
             raise NotFoundError("There is nothing here that you can open.")
         return Principal(Role(row.role), row.team_ids)
@@ -119,9 +128,12 @@ class EvidenceService:
     def authorise(
         self, session: Session, principal_id: str, request_id: str, *, lock: bool = False
     ) -> Access:
-        """Check role and team. With `lock`, other changes to this request must wait."""
+        """Check role and team.
+
+        With `lock`, other changes to this request, or to this person's access, must wait.
+        """
         try:
-            principal = self.principal(session, principal_id)
+            principal = self.principal(session, principal_id, lock=lock)
         except NotFoundError:
             raise NotFoundError("This request was not found.") from None
         query = select(RequestRow).where(

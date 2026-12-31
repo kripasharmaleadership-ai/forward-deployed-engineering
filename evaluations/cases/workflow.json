@@ -1,8 +1,8 @@
 {
   "synthetic": true,
-  "note": "Development cases. The expected results and reasons were written from the requirements before the first run. The same assistant wrote the application and these cases, and it had read the code. They are not held-out cases. Version 2 corrects the action key in WF-22, which was too short for the API. No expected result changed.",
+  "note": "Development cases. The expected results and reasons were written from the requirements before the first run. The same assistant wrote the application and these cases, and it had read the code. They are not held-out cases. Version 2 corrects the action key in WF-22, which was too short for the API. No expected result changed. Version 3 adds WF-26 and WF-27 for Chapter 8.",
   "split": "development",
-  "version": "2",
+  "version": "3",
   "how_to_read": [
     "Each case starts with request REQ-900 in team-a and these records. The usual user is nina.",
     "expect is ok, or the error code that must stop the step. advice_any and advice_not check the next step that the person is told.",
@@ -200,6 +200,22 @@
        {"do": "keep_page", "expect": "ok"},
        {"do": "note", "by": "analyst-a", "text": "From the colleague", "expect": "ok"},
        {"do": "note", "old_page": true, "text": "From the old tab", "advice_any": ["reload"], "expect": "REVISION_CONFLICT"}],
-     "end": {"revisions": ["DRAFT"], "note": "From the colleague"}}
+     "end": {"revisions": ["DRAFT"], "note": "From the colleague"}},
+    {"case_id": "WF-26", "group": "Permission", "about": "Nina becomes a reviewer and opens the packet that she submitted", "source": "SEC01, owner decision of 31 December 2026", "why": "A review is a second look by another person. A change of role must not remove it.", "service_date": "2025-12-18", "records": [["REC-1", "intake", "Request REQ-900 was received on 27 February 2026."], ["REC-2", "service_confirmation", "Service date: 18 December 2025."]],
+     "steps": [
+       {"do": "draft", "expect": "ok"},
+       {"do": "submit", "expect": "ok"},
+       {"do": "change_role", "role": "reviewer", "expect": "ok"},
+       {"do": "finish", "expect": "FORBIDDEN_ACTION", "advice_any": ["another reviewer"]},
+       {"do": "finish", "by": "reviewer-a", "expect": "ok"}],
+     "end": {"revisions": ["REVIEWED"]}},
+    {"case_id": "WF-27", "group": "Recovery", "about": "The answer is lost, and Nina loses her team before she tries again", "source": "SEC03", "why": "The item may stay, because she had permission when it was recorded. The retry must not show it to her now.", "service_date": null, "records": [["REC-1", "intake", "Request REQ-900 was received on 27 February 2026."]],
+     "steps": [
+       {"do": "propose", "expect": "ok"},
+       {"do": "approve", "expect": "ok"},
+       {"do": "record", "key": "lost-answer", "expect": "ok"},
+       {"do": "change_team", "team": "team-b", "expect": "ok"},
+       {"do": "record", "key": "lost-answer", "expect": "NOT_FOUND"}],
+     "end": {"queue": 1, "follow_up": "ENQUEUED"}}
   ]
 }

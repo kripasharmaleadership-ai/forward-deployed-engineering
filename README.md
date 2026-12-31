@@ -136,7 +136,7 @@ M0 to M4 and M6 are built and tested on Windows. M3 is the first one that you ca
 
 ### Try the chapter exercises
 
-Seven exercises are ready. Chapters 1 to 3 need no code. Chapters 4 to 7 run the application.
+Eight exercises are ready. Chapters 1 to 3 need no code. Chapters 4 to 8 run the application.
 
 - [Chapter 1](chapters/ch01/README.md): write the purpose, map who decides, and turn open questions into tasks.
 - [Chapter 2](chapters/ch02/README.md): study three invented cases and recommend what the team should do next.
@@ -145,6 +145,7 @@ Seven exercises are ready. Chapters 1 to 3 need no code. Chapters 4 to 7 run the
 - [Chapter 5](chapters/ch05/README.md): turn the demo into a working journey, then try to break it.
 - [Chapter 6](chapters/ch06/README.md): decide what the assistant may do, then test the limits of an approval.
 - [Chapter 7](chapters/ch07/README.md): ask whether it is correct, usable, and useful, and say which answers are missing.
+- [Chapter 8](chapters/ch08/README.md): show what is protected, what is not, and who must decide about the rest.
 
 Each one has blank templates and Arjun's completed version. The Chapter 3 demo is a single page with invented records. It is not the application.
 
@@ -195,13 +196,13 @@ Then follow [START_HERE.md](START_HERE.md), which has prompts ready to copy. The
 | [5](chapters/ch05/README.md) | The First Useful Version — Build the Whole Workflow | Working interface, API, and citations |
 | [6](chapters/ch06/README.md) | When AI Can Act — Set Limits on Agents | Simulated action with human approval |
 | [7](chapters/ch07/README.md) | A Good Demo Is Not Enough — Prove the System Works | Evaluation runner and scorecard |
-| 8 | Trust Has Boundaries — Security, Compliance, and Human Control | Permission tests and threat model |
+| [8](chapters/ch08/README.md) | Trust Has Boundaries — Security, Compliance, and Human Control | Permission tests, threat model, and review pack |
 | 9 | The First Production Incident — Deploy, Observe, and Recover | Release rehearsal and recovery runbook |
 | 10 | Nobody Uses It — Turn Delivery into Adoption | Usage events and outcome review |
 | 11 | Leave Without Leaving a Dependency — Handoff and Reuse | Maintainer exercise, backup and restore |
 | 12 | Your Next Engagement — Demonstrate Your Readiness | Portfolio guide and first-engagement plan |
 
-The material for Chapters 1 to 7 is ready to try. The other outputs are planned. Each chapter will get a Git tag after its material has been built and checked. The [full chapter map](docs/02-chapter-map.md) has the details.
+The material for Chapters 1 to 8 is ready to try. The other outputs are planned. Each chapter will get a Git tag after its material has been built and checked. The [full chapter map](docs/02-chapter-map.md) has the details.
 
 ## Documentation
 

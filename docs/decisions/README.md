@@ -18,3 +18,6 @@ These records explain choices in the application code. The decisions inside `cha
 | [0012](0012-fixed-workflow-instead-of-an-agent.md) | Follow-ups use a fixed workflow, not an agent |
 | [0013](0013-approval-belongs-to-one-exact-text.md) | An approval belongs to one exact text |
 | [0014](0014-a-new-linked-review-cycle.md) | New evidence after a review starts a new, linked cycle (not built) |
+| [0015](0015-another-person-reviews.md) | Another person reviews |
+| [0016](0016-the-first-saved-change-wins.md) | The change that is saved first wins |
+| [0017](0017-record-refusals-without-content.md) | Record refusals without content, and name the follow-up in the history |

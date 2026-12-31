@@ -212,7 +212,7 @@ class FollowUpService:
             session.add(row)
             session.flush()
             self._add_version(session, access, row, gap, current, follow_up_text(request_id, gap))
-            audit(session, access, "FOLLOW_UP_PROPOSED")
+            audit(session, access, "FOLLOW_UP_PROPOSED", follow_up=row)
             outcome = _outcome(row)
             remember(session, access, "propose", request_id, key, payload, outcome)
             return outcome
@@ -249,7 +249,7 @@ class FollowUpService:
             self._refuse_unchecked(gap)
             self._refuse_duplicate(session, row.request_id, row.gap_item, besides=follow_up_id)
             self._add_version(session, access, row, gap, current, text)
-            audit(session, access, "FOLLOW_UP_EDITED")
+            audit(session, access, "FOLLOW_UP_EDITED", follow_up=row)
             return _outcome(row)
 
     def approve(
@@ -280,7 +280,7 @@ class FollowUpService:
             )
             row.state = FollowUpState.APPROVED
             row.change += 1
-            audit(session, access, "FOLLOW_UP_APPROVED")
+            audit(session, access, "FOLLOW_UP_APPROVED", follow_up=row)
             outcome = _outcome(row)
             remember(session, access, "approve", follow_up_id, key, payload, outcome)
             return outcome
@@ -323,7 +323,7 @@ class FollowUpService:
             session.add(item)
             row.state = FollowUpState.ENQUEUED
             row.change += 1
-            audit(session, access, "FOLLOW_UP_RECORDED")
+            audit(session, access, "FOLLOW_UP_RECORDED", follow_up=row)
             outcome = _outcome(row, item.queue_item_id)
             remember(session, access, "enqueue", follow_up_id, key, payload, outcome)
             return outcome
@@ -348,7 +348,7 @@ class FollowUpService:
                 item.cancelled_at = self._clock()
             row.state = FollowUpState.CANCELLED
             row.change += 1
-            audit(session, access, "FOLLOW_UP_CANCELLED")
+            audit(session, access, "FOLLOW_UP_CANCELLED", follow_up=row)
             outcome = _outcome(row, item.queue_item_id if item else None)
             remember(session, access, "cancel", follow_up_id, key, payload, outcome)
             return outcome
@@ -426,8 +426,10 @@ class FollowUpService:
             )
 
     def _recheck_approver(self, session: Session, approver: str, request_id: str) -> None:
+        """With the lock, the approver's access cannot change before the item is saved."""
         try:
-            allowed = self._evidence.authorise(session, approver, request_id).role is Role.ANALYST
+            access = self._evidence.authorise(session, approver, request_id, lock=True)
+            allowed = access.role is Role.ANALYST
         except NotFoundError:
             allowed = False
         if not allowed:

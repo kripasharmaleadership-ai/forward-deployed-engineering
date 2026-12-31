@@ -176,6 +176,7 @@ def _packet_page(
     typed: str | None = None,
 ) -> Response:
     packet = packets.packet(user, packet_id, revision)
+    reviewer = packets.role(user) is Role.REVIEWER
     return render(
         "packet.html",
         user,
@@ -183,7 +184,8 @@ def _packet_page(
         packet=packet,
         error=error_body(error) if error else None,
         typed=typed,
-        reviewer=packets.role(user) is Role.REVIEWER,
+        reviewer=reviewer,
+        own_work=reviewer and packets.submitted(user, packet_id),
     )
 
 

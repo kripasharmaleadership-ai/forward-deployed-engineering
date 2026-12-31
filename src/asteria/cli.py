@@ -11,6 +11,7 @@ from asteria.config import Settings
 from asteria.errors import AsteriaError, ConfigurationError, NotFoundError
 from asteria.main import HOST, create_app
 from asteria.services.evidence import EvidenceService
+from asteria.services.refusals import recent_refusals
 from asteria.services.seed import seed
 from asteria.services.sync import sync
 from asteria.storage.database import connect, migrate, reset
@@ -46,6 +47,9 @@ def _parser() -> argparse.ArgumentParser:
     web = commands.add_parser("web", help="open the web pages and API to this computer only")
     web.add_argument("--port", type=int, default=8000)
 
+    refused = commands.add_parser("refusals", help="show who was refused, what action, and when")
+    refused.add_argument("--limit", type=int, default=20, help="how many to show, newest first")
+
     wipe = commands.add_parser("reset", help="delete every row in the local database")
     wipe.add_argument("--confirm", metavar="DATABASE_NAME")
     return parser
@@ -69,7 +73,7 @@ def main(argv: list[str] | None = None) -> int:
 def _run(args: argparse.Namespace, settings: Settings, engine: Engine) -> None:
     if args.command != "setup" and not inspect(engine).has_table("sync_state"):
         raise ConfigurationError("The database has no tables yet.", "Run: asteria setup")
-    if args.command == "web" and not inspect(engine).has_table("queue_items"):
+    if args.command in ("web", "refusals") and not inspect(engine).has_table("refusals"):
         raise ConfigurationError("The database needs the newer tables.", "Run: asteria setup")
     match args.command:
         case "setup":
@@ -100,6 +104,8 @@ def _run(args: argparse.Namespace, settings: Settings, engine: Engine) -> None:
         case "web":
             print(f"Open http://{HOST}:{args.port} (stop with Ctrl+C)", flush=True)
             uvicorn.run(create_app(engine), host=HOST, port=args.port, access_log=False)
+        case "refusals":
+            _print_refusals(engine, args.limit)
         case "reset":
             reset(engine, settings, args.confirm)
             print(f"Every row in '{settings.db_name}' was deleted. Run: asteria setup")
@@ -141,6 +147,15 @@ def _print_evidence(service: EvidenceService, user: str, request_id: str) -> Non
             print(f"  {gap.kind.value}: {gap.item}")
             print(f"    Owner: {gap.owner}")
             print(f"    Next:  {gap.next_action}")
+
+
+def _print_refusals(engine: Engine, limit: int) -> None:
+    rows = recent_refusals(engine, max(limit, 0))
+    for row in rows:
+        when = f"{row.created_at:%Y-%m-%d %H:%M:%S} UTC"
+        print(f"{when}  {row.actor_id}  {row.code}  {row.action}  {row.trace_id}")
+    if not rows:
+        print("No refused attempts were recorded.")
 
 
 def _print_passage(service: EvidenceService, args: argparse.Namespace) -> None:

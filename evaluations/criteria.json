@@ -169,6 +169,58 @@
         "test_act09_two_analysts_cannot_ask_the_same_question",
         "test_a_recorded_item_blocks_a_second_one_until_it_is_cancelled"
       ]
+    },
+    "SEC01": {
+      "about": "Nobody reviews a packet that they submitted",
+      "tests": [
+        "test_sec01_nobody_reviews_a_packet_that_they_submitted",
+        "test_sec01_an_earlier_submission_counts_too",
+        "test_sec01_the_page_explains_why_you_cannot_review_your_own_packet"
+      ]
+    },
+    "SEC02": {
+      "about": "A removed permission and a record: whichever is saved first wins",
+      "tests": [
+        "test_sec02_a_removal_that_is_saved_first_stops_the_record",
+        "test_sec02_a_removal_waits_for_a_record_that_was_already_checked"
+      ]
+    },
+    "SEC03": {
+      "about": "A repeated action still needs access today",
+      "tests": [
+        "test_sec03_a_retry_after_losing_access_shows_nothing"
+      ]
+    },
+    "SEC04": {
+      "about": "The history names the follow-up and its version",
+      "tests": [
+        "test_sec04_history_names_the_follow_up_and_its_version",
+        "test_sec04_the_history_page_links_to_the_follow_up",
+        "test_an_upgrade_keeps_old_history_and_does_not_guess"
+      ]
+    },
+    "SEC05": {
+      "about": "Every page and download checks team and role",
+      "tests": [
+        "test_sec05_every_page_hides_another_teams_work_and_changes_nothing",
+        "test_sec05_pages_check_the_role_and_not_only_the_buttons",
+        "test_sec05_a_download_stops_when_access_is_lost"
+      ]
+    },
+    "SEC06": {
+      "about": "A refused attempt is recorded without content",
+      "tests": [
+        "test_sec06_a_refused_attempt_is_recorded_without_content",
+        "test_sec06_a_page_that_answers_a_refusal_itself_is_recorded_too",
+        "test_sec06_a_refusal_still_refuses_if_it_cannot_be_recorded",
+        "test_sec06_the_refusals_command_shows_the_newest_first"
+      ]
+    },
+    "SEC07": {
+      "about": "Logs hold no typed or source text",
+      "tests": [
+        "test_sec07_logs_hold_no_notes_questions_reasons_or_source_text"
+      ]
     }
   }
 }

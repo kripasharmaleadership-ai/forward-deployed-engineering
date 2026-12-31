@@ -17,9 +17,9 @@
   <h2>Actions</h2>
   <div class="scroll"><table>
     <caption>Who did what, oldest first</caption>
-    <thead><tr><th scope="col">When</th><th scope="col">Who</th><th scope="col">Action</th><th scope="col">Revision</th></tr></thead>
+    <thead><tr><th scope="col">When</th><th scope="col">Who</th><th scope="col">Action</th><th scope="col">Revision</th><th scope="col">Follow-up</th></tr></thead>
     <tbody>
-    {% for event in history.events %}<tr><td>{{ event.created_at|moment }}</td><td>{{ event.actor_id }}</td><td>{{ actions[event.event_type] }}{% if event.result == "FAILED" %} (failed, nothing saved){% endif %}</td><td>{{ event.revision or "None" }}</td></tr>
+    {% for event in history.events %}<tr><td>{{ event.created_at|moment }}</td><td>{{ event.actor_id }}</td><td>{{ actions[event.event_type] }}{% if event.result == "FAILED" %} (failed, nothing saved){% endif %}</td><td>{{ event.revision or "None" }}</td><td>{% if event.follow_up_id %}<a href="/follow-ups/{{ event.follow_up_id }}">{{ event.follow_up_id[:8] }}, version {{ event.follow_up_version }}</a>{% elif event.event_type.startswith("FOLLOW_UP") %}Not recorded{% else %}None{% endif %}</td></tr>
     {% endfor %}
     </tbody>
   </table></div>

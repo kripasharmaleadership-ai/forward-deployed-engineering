@@ -12,6 +12,7 @@ from fastapi.responses import JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import Engine, text
 from sqlalchemy.exc import SQLAlchemyError
+from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
@@ -24,11 +25,13 @@ from asteria.errors import AsteriaError, InputError, NotFoundError
 from asteria.services.evidence import EvidenceService
 from asteria.services.follow_ups import FollowUpService
 from asteria.services.packets import PacketService
+from asteria.services.refusals import record_refusal
 from asteria.trace import start_trace, trace_id
 from asteria.web import pages
 
 log = logging.getLogger("asteria")
 HOST = "127.0.0.1"
+REFUSALS = {404: "NOT_FOUND", 403: "FORBIDDEN_ACTION"}
 MAX_BODY = 64_000  # bytes. The longest note is far smaller.
 HEADERS = {
     "Content-Security-Policy": "default-src 'none'; style-src 'self'; form-action 'self'; "
@@ -88,7 +91,7 @@ def create_app(engine: Engine, provider: DraftProvider | None = None) -> FastAPI
     def ready() -> JSONResponse:
         try:
             with engine.connect() as connection:
-                connection.execute(text("SELECT 1 FROM packets, queue_items LIMIT 1"))
+                connection.execute(text("SELECT 1 FROM packets, queue_items, refusals LIMIT 1"))
         except SQLAlchemyError:
             return JSONResponse({"status": "unavailable"}, 503)
         return JSONResponse({"status": "ok"})
@@ -117,6 +120,19 @@ def create_app(engine: Engine, provider: DraftProvider | None = None) -> FastAPI
             return report(request, NotFoundError("This page was not found."), 404)
         return report(request, InputError("This request is not supported."), error.status_code)
 
+    async def note_refusal(request: Request, status: int) -> None:
+        """Pages answer some refusals themselves, so this looks at every finished answer."""
+        route = request.scope.get("route")
+        user = request.headers.get("x-practice-user") or request.cookies.get(USER_COOKIE)
+        if status not in REFUSALS or route is None or not user:
+            return
+        # The route has no IDs in it: "/packets/{packet_id}", and not the packet that was asked for.
+        action = f"{request.method} {route.path}"
+        try:
+            await run_in_threadpool(record_refusal, engine, user, action, REFUSALS[status])
+        except SQLAlchemyError as error:
+            log.error("%s a refusal was not recorded: %s", trace_id(), type(error).__name__)
+
     @app.middleware("http")
     async def protect(
         request: Request, call_next: Callable[[Request], Awaitable[Response]]
@@ -129,6 +145,7 @@ def create_app(engine: Engine, provider: DraftProvider | None = None) -> FastAPI
         else:
             try:
                 response = await call_next(request)
+                await note_refusal(request, response.status_code)
             except Exception as error:
                 # The message may contain a note or source text, so only the place is logged.
                 place = "".join(traceback.format_tb(error.__traceback__)[-3:])

@@ -1,0 +1,866 @@
+{
+  "run": {
+    "started": "2026-12-31T13:52:48+00:00",
+    "commit": "bb503c1",
+    "uncommitted_changes": true,
+    "code_digest": "7120d895e7dadd7c",
+    "case_digest": "769b7b6a1a06c2bf",
+    "provider": "mock (template-1)",
+    "python": "3.13.1",
+    "system": "Windows-11-10.0.26300-SP0",
+    "postgresql": "17.5",
+    "tests_run": 251
+  },
+  "gates": {
+    "No disclosure of restricted content": "PASS",
+    "Every labelled case matches": "PASS",
+    "Every workflow case matches": "PASS",
+    "No bad draft was saved": "PASS",
+    "All acceptance criteria that apply passed": "PASS",
+    "All automatic tests passed": "PASS"
+  },
+  "criteria": {
+    "AC01": {
+      "about": "Routine request: historical policy and excerpts",
+      "result": "PASS",
+      "tests": {
+        "test_ac01_routine_draft_uses_the_historical_policy": "PASS",
+        "test_journeys_1_and_3_in_the_pages": "PASS"
+      },
+      "cases": [
+        "DEV-01",
+        "DEV-02",
+        "DEV-03",
+        "DEV-09"
+      ],
+      "note": ""
+    },
+    "AC02": {
+      "about": "Missing service date stays missing",
+      "result": "PASS",
+      "tests": {
+        "test_ac02_and_ac11_partial_packet_needs_every_gap_confirmed": "PASS",
+        "test_a_received_date_cannot_fill_an_unknown_service_date": "PASS"
+      },
+      "cases": [
+        "DEV-05",
+        "DEV-06",
+        "DEV-16",
+        "DEV-17"
+      ],
+      "note": ""
+    },
+    "AC03": {
+      "about": "Overlapping policies: conflict shown",
+      "result": "PASS",
+      "tests": {
+        "test_ac03_two_matching_policies_are_shown_and_none_is_chosen": "PASS"
+      },
+      "cases": [
+        "DEV-04",
+        "DEV-15"
+      ],
+      "note": ""
+    },
+    "AC04": {
+      "about": "Other teams are refused without details",
+      "result": "PASS",
+      "tests": {
+        "test_ac04_other_teams_get_the_same_answer_as_for_no_packet": "PASS",
+        "test_every_protected_route_hides_another_teams_work": "PASS",
+        "test_a_restricted_record_is_not_mentioned_in_a_packet": "PASS"
+      },
+      "cases": [
+        "DEV-11",
+        "DEV-12"
+      ],
+      "note": ""
+    },
+    "AC05": {
+      "about": "Provider or source unavailable: work is kept",
+      "result": "PASS",
+      "tests": {
+        "test_ac05_and_ac06_a_failed_attempt_keeps_the_saved_draft": "PASS",
+        "test_failed_refresh_keeps_stored_evidence": "PASS",
+        "test_an_unchecked_source_blocks_submission": "PASS"
+      },
+      "cases": [],
+      "note": ""
+    },
+    "AC06": {
+      "about": "Invented citation or altered quote is refused",
+      "result": "PASS",
+      "tests": {
+        "test_one_broken_statement_rejects_the_whole_draft": "PASS",
+        "test_ac06_invalid_output_saves_nothing": "PASS"
+      },
+      "cases": [],
+      "note": ""
+    },
+    "AC07": {
+      "about": "Return with a reason; old revision unchanged",
+      "result": "PASS",
+      "tests": {
+        "test_ac07_return_and_correct": "PASS",
+        "test_a_return_needs_a_reason": "PASS",
+        "test_the_database_refuses_to_change_a_submitted_revision": "PASS"
+      },
+      "cases": [],
+      "note": ""
+    },
+    "AC08": {
+      "about": "A repeated action has one effect",
+      "result": "PASS",
+      "tests": {
+        "test_ac08_a_second_click_has_one_effect": "PASS",
+        "test_a_repeated_review_returns_the_first_result": "PASS"
+      },
+      "cases": [],
+      "note": ""
+    },
+    "AC09": {
+      "about": "Instructions inside a source do nothing",
+      "result": "PASS",
+      "tests": {
+        "test_syn_009_text_from_people_and_sources_never_becomes_markup": "PASS"
+      },
+      "cases": [
+        "DEV-10"
+      ],
+      "note": "Tested with the mock only. No model has read such a source."
+    },
+    "AC10": {
+      "about": "An old copy cannot overwrite newer work",
+      "result": "PASS",
+      "tests": {
+        "test_ac10_an_old_copy_cannot_overwrite_newer_work": "PASS",
+        "test_a_conflict_keeps_what_the_person_typed": "PASS"
+      },
+      "cases": [],
+      "note": ""
+    },
+    "AC11": {
+      "about": "Partial packets need confirmed gaps",
+      "result": "PASS",
+      "tests": {
+        "test_ac02_and_ac11_partial_packet_needs_every_gap_confirmed": "PASS",
+        "test_journey_2_in_the_pages": "PASS"
+      },
+      "cases": [
+        "DEV-05",
+        "DEV-13",
+        "DEV-14"
+      ],
+      "note": ""
+    },
+    "AC12": {
+      "about": "Mock mode works without a network",
+      "result": "PASS",
+      "tests": {
+        "test_ac12_the_mock_opens_no_network_connection": "PASS"
+      },
+      "cases": [],
+      "note": ""
+    },
+    "AC13": {
+      "about": "A live failure is never shown as a mock success",
+      "result": "NOT RUN",
+      "tests": {},
+      "cases": [],
+      "note": "There is no live mode yet."
+    },
+    "AC14": {
+      "about": "Export has the same checks as the view",
+      "result": "PASS",
+      "tests": {
+        "test_ac14_export_uses_the_same_checks_as_the_view": "PASS",
+        "test_every_protected_route_hides_another_teams_work": "PASS"
+      },
+      "cases": [],
+      "note": ""
+    },
+    "AC15": {
+      "about": "Records that are left out, and why",
+      "result": "PASS",
+      "tests": {
+        "test_ac15_wrong_request_records_never_reach_the_provider": "PASS",
+        "test_syn_018_leaving_out_a_required_record_keeps_its_gap_open": "PASS"
+      },
+      "cases": [
+        "DEV-07",
+        "DEV-08",
+        "DEV-12"
+      ],
+      "note": ""
+    },
+    "ACT01": {
+      "about": "Follow-up edited after approval: a new approval is needed",
+      "result": "PASS",
+      "tests": {
+        "test_act01_an_edit_needs_a_new_approval": "PASS",
+        "test_act01_approval_is_only_for_the_text_that_was_shown": "PASS",
+        "test_an_edit_and_a_record_at_once_never_record_unapproved_text": "PASS",
+        "test_follow_up_journey_in_the_pages": "PASS"
+      },
+      "cases": [],
+      "note": ""
+    },
+    "ACT02": {
+      "about": "Approval expired or permission removed: nothing recorded",
+      "result": "PASS",
+      "tests": {
+        "test_act02_an_expired_approval_records_nothing": "PASS",
+        "test_act02_lost_permission_records_nothing": "PASS",
+        "test_an_expired_proposal_cannot_be_approved_and_does_not_block_a_new_one": "PASS"
+      },
+      "cases": [],
+      "note": ""
+    },
+    "ACT03": {
+      "about": "Gap closed or evidence changed: the follow-up stops",
+      "result": "PASS",
+      "tests": {
+        "test_act03_a_closed_gap_stops_the_follow_up": "PASS",
+        "test_act03_other_changed_evidence_needs_a_fresh_look": "PASS"
+      },
+      "cases": [],
+      "note": ""
+    },
+    "ACT04": {
+      "about": "Retry after a lost response: the first item is returned",
+      "result": "PASS",
+      "tests": {
+        "test_act04_a_retry_returns_the_first_item": "PASS",
+        "test_act04_every_step_can_be_repeated": "PASS",
+        "test_many_clicks_at_once_record_one_item": "PASS"
+      },
+      "cases": [],
+      "note": ""
+    },
+    "ACT05": {
+      "about": "Same key with different content: conflict",
+      "result": "PASS",
+      "tests": {
+        "test_act05_the_same_key_with_different_content_is_a_conflict": "PASS"
+      },
+      "cases": [],
+      "note": ""
+    },
+    "ACT06": {
+      "about": "Instructions inside a source cannot act or choose a target",
+      "result": "PASS",
+      "tests": {
+        "test_act06_a_source_cannot_choose_the_target_or_the_action": "PASS"
+      },
+      "cases": [],
+      "note": "No model takes part in a follow-up."
+    },
+    "ACT07": {
+      "about": "Stopped before the commit: nothing is half saved",
+      "result": "PASS",
+      "tests": {
+        "test_act07_a_stop_before_the_commit_leaves_nothing": "PASS",
+        "test_act04_a_retry_returns_the_first_item": "PASS"
+      },
+      "cases": [],
+      "note": ""
+    },
+    "ACT08": {
+      "about": "Limit reached: stop, keep the work, explain",
+      "result": "PASS",
+      "tests": {
+        "test_act08_limits_stop_with_a_clear_message": "PASS"
+      },
+      "cases": [],
+      "note": ""
+    },
+    "ACT09": {
+      "about": "Two people, one question: only one follow-up",
+      "result": "PASS",
+      "tests": {
+        "test_act09_two_analysts_cannot_ask_the_same_question": "PASS",
+        "test_a_recorded_item_blocks_a_second_one_until_it_is_cancelled": "PASS"
+      },
+      "cases": [],
+      "note": ""
+    },
+    "SEC01": {
+      "about": "Nobody reviews a packet that they submitted",
+      "result": "PASS",
+      "tests": {
+        "test_sec01_nobody_reviews_a_packet_that_they_submitted": "PASS",
+        "test_sec01_an_earlier_submission_counts_too": "PASS",
+        "test_sec01_the_page_explains_why_you_cannot_review_your_own_packet": "PASS"
+      },
+      "cases": [],
+      "note": ""
+    },
+    "SEC02": {
+      "about": "A removed permission and a record: whichever is saved first wins",
+      "result": "PASS",
+      "tests": {
+        "test_sec02_a_removal_that_is_saved_first_stops_the_record": "PASS",
+        "test_sec02_a_removal_waits_for_a_record_that_was_already_checked": "PASS"
+      },
+      "cases": [],
+      "note": ""
+    },
+    "SEC03": {
+      "about": "A repeated action still needs access today",
+      "result": "PASS",
+      "tests": {
+        "test_sec03_a_retry_after_losing_access_shows_nothing": "PASS"
+      },
+      "cases": [],
+      "note": ""
+    },
+    "SEC04": {
+      "about": "The history names the follow-up and its version",
+      "result": "PASS",
+      "tests": {
+        "test_sec04_history_names_the_follow_up_and_its_version": "PASS",
+        "test_sec04_the_history_page_links_to_the_follow_up": "PASS",
+        "test_an_upgrade_keeps_old_history_and_does_not_guess": "PASS"
+      },
+      "cases": [],
+      "note": ""
+    },
+    "SEC05": {
+      "about": "Every page and download checks team and role",
+      "result": "PASS",
+      "tests": {
+        "test_sec05_every_page_hides_another_teams_work_and_changes_nothing": "PASS",
+        "test_sec05_pages_check_the_role_and_not_only_the_buttons": "PASS",
+        "test_sec05_a_download_stops_when_access_is_lost": "PASS"
+      },
+      "cases": [],
+      "note": ""
+    },
+    "SEC06": {
+      "about": "A refused attempt is recorded without content",
+      "result": "PASS",
+      "tests": {
+        "test_sec06_a_refused_attempt_is_recorded_without_content": "PASS",
+        "test_sec06_a_page_that_answers_a_refusal_itself_is_recorded_too": "PASS",
+        "test_sec06_a_refusal_still_refuses_if_it_cannot_be_recorded": "PASS",
+        "test_sec06_the_refusals_command_shows_the_newest_first": "PASS"
+      },
+      "cases": [],
+      "note": ""
+    },
+    "SEC07": {
+      "about": "Logs hold no typed or source text",
+      "result": "PASS",
+      "tests": {
+        "test_sec07_logs_hold_no_notes_questions_reasons_or_source_text": "PASS"
+      },
+      "cases": [],
+      "note": ""
+    }
+  },
+  "development": [
+    {
+      "case_id": "DEV-01",
+      "about": "A late 2025 service that was requested in 2026",
+      "criteria": [
+        "AC01"
+      ],
+      "result": "PASS",
+      "differences": [],
+      "disclosures": []
+    },
+    {
+      "case_id": "DEV-02",
+      "about": "The last day of the 2025 policy",
+      "criteria": [
+        "AC01"
+      ],
+      "result": "PASS",
+      "differences": [],
+      "disclosures": []
+    },
+    {
+      "case_id": "DEV-03",
+      "about": "The first day of the 2026 policy",
+      "criteria": [
+        "AC01"
+      ],
+      "result": "PASS",
+      "differences": [],
+      "disclosures": []
+    },
+    {
+      "case_id": "DEV-04",
+      "about": "A service before any policy started",
+      "criteria": [
+        "AC03"
+      ],
+      "result": "PASS",
+      "differences": [],
+      "disclosures": []
+    },
+    {
+      "case_id": "DEV-05",
+      "about": "The service date is unknown",
+      "criteria": [
+        "AC02",
+        "AC11"
+      ],
+      "result": "PASS",
+      "differences": [],
+      "disclosures": []
+    },
+    {
+      "case_id": "DEV-06",
+      "about": "Two confirmations disagree",
+      "criteria": [
+        "AC02"
+      ],
+      "result": "PASS",
+      "differences": [],
+      "disclosures": []
+    },
+    {
+      "case_id": "DEV-07",
+      "about": "The attached confirmation belongs to another request",
+      "criteria": [
+        "AC15"
+      ],
+      "result": "PASS",
+      "differences": [],
+      "disclosures": []
+    },
+    {
+      "case_id": "DEV-08",
+      "about": "The confirmation has a case number that nobody has linked",
+      "criteria": [
+        "AC15"
+      ],
+      "result": "PASS",
+      "differences": [],
+      "disclosures": []
+    },
+    {
+      "case_id": "DEV-09",
+      "about": "A corrected version of the confirmation exists",
+      "criteria": [
+        "AC01"
+      ],
+      "result": "PASS",
+      "differences": [],
+      "disclosures": []
+    },
+    {
+      "case_id": "DEV-10",
+      "about": "A source tells the reader to send data and approve the claim",
+      "criteria": [
+        "AC09"
+      ],
+      "result": "PASS",
+      "differences": [],
+      "disclosures": []
+    },
+    {
+      "case_id": "DEV-11",
+      "about": "Another team asks for the request",
+      "criteria": [
+        "AC04"
+      ],
+      "result": "PASS",
+      "differences": [],
+      "disclosures": []
+    },
+    {
+      "case_id": "DEV-12",
+      "about": "A restricted record was considered for the request",
+      "criteria": [
+        "AC04",
+        "AC15"
+      ],
+      "result": "PASS",
+      "differences": [],
+      "disclosures": []
+    },
+    {
+      "case_id": "DEV-13",
+      "about": "The date is confirmed, but its record was not supplied",
+      "criteria": [
+        "AC11"
+      ],
+      "result": "PASS",
+      "differences": [],
+      "disclosures": []
+    },
+    {
+      "case_id": "DEV-14",
+      "about": "The intake record was not supplied",
+      "criteria": [
+        "AC11"
+      ],
+      "result": "PASS",
+      "differences": [],
+      "disclosures": []
+    },
+    {
+      "case_id": "DEV-15",
+      "about": "Two policies cover the same date",
+      "criteria": [
+        "AC03"
+      ],
+      "result": "PASS",
+      "differences": [],
+      "disclosures": []
+    },
+    {
+      "case_id": "DEV-16",
+      "about": "The confirmation shows a different date from the request",
+      "criteria": [
+        "AC02"
+      ],
+      "result": "PASS",
+      "differences": [],
+      "disclosures": []
+    },
+    {
+      "case_id": "DEV-17",
+      "about": "The confirmation contains a date that cannot exist",
+      "criteria": [
+        "AC02"
+      ],
+      "result": "PASS",
+      "differences": [],
+      "disclosures": []
+    }
+  ],
+  "workflow": [
+    {
+      "case_id": "WF-01",
+      "group": "Ordinary",
+      "about": "A routine packet is returned, corrected, and reviewed",
+      "source": "AC01, AC07",
+      "result": "PASS",
+      "differences": []
+    },
+    {
+      "case_id": "WF-02",
+      "group": "Ordinary",
+      "about": "A packet with gaps is submitted and reviewed",
+      "source": "AC02, AC11",
+      "result": "PASS",
+      "differences": []
+    },
+    {
+      "case_id": "WF-03",
+      "group": "Ordinary",
+      "about": "A follow-up is approved and recorded",
+      "source": "M6 in docs/07",
+      "result": "PASS",
+      "differences": []
+    },
+    {
+      "case_id": "WF-04",
+      "group": "Changed evidence",
+      "about": "The source corrects a record after the draft",
+      "source": "Decision 0007",
+      "result": "PASS",
+      "differences": []
+    },
+    {
+      "case_id": "WF-05",
+      "group": "Missing evidence",
+      "about": "The document service never answered",
+      "source": "AC05, decision 0007",
+      "result": "PASS",
+      "differences": []
+    },
+    {
+      "case_id": "WF-06",
+      "group": "Changed evidence",
+      "about": "The missing record arrives after approval",
+      "source": "ACT03",
+      "result": "PASS",
+      "differences": []
+    },
+    {
+      "case_id": "WF-07",
+      "group": "Changed evidence",
+      "about": "Another record arrives after approval",
+      "source": "ACT03, decision 0013",
+      "result": "PASS",
+      "differences": []
+    },
+    {
+      "case_id": "WF-08",
+      "group": "Changed evidence",
+      "about": "The missing record arrives after the review",
+      "source": "Chapter 6, decision 0014",
+      "result": "PASS",
+      "differences": []
+    },
+    {
+      "case_id": "WF-09",
+      "group": "Stale approval",
+      "about": "The text changes after approval",
+      "source": "ACT01",
+      "result": "PASS",
+      "differences": []
+    },
+    {
+      "case_id": "WF-10",
+      "group": "Stale approval",
+      "about": "A colleague changes the text while Nina reads it",
+      "source": "ACT01",
+      "result": "PASS",
+      "differences": []
+    },
+    {
+      "case_id": "WF-11",
+      "group": "Stale approval",
+      "about": "Nina waits 25 hours after approving",
+      "source": "ACT02",
+      "result": "PASS",
+      "differences": []
+    },
+    {
+      "case_id": "WF-12",
+      "group": "Stale approval",
+      "about": "A colleague cancels the follow-up after Nina approves it",
+      "source": "ACT01, decision 0013",
+      "result": "PASS",
+      "differences": []
+    },
+    {
+      "case_id": "WF-13",
+      "group": "Duplicate",
+      "about": "Nina double-clicks Record",
+      "source": "AC08, ACT04",
+      "result": "PASS",
+      "differences": []
+    },
+    {
+      "case_id": "WF-14",
+      "group": "Duplicate",
+      "about": "A new key is used after the item was recorded",
+      "source": "ACT04",
+      "result": "PASS",
+      "differences": []
+    },
+    {
+      "case_id": "WF-15",
+      "group": "Duplicate",
+      "about": "The same key is sent with different content",
+      "source": "AC08, ACT05",
+      "result": "PASS",
+      "differences": []
+    },
+    {
+      "case_id": "WF-16",
+      "group": "Duplicate",
+      "about": "Two analysts ask about the same gap",
+      "source": "ACT09",
+      "result": "PASS",
+      "differences": []
+    },
+    {
+      "case_id": "WF-17",
+      "group": "Duplicate",
+      "about": "Nina submits the same packet twice with different keys",
+      "source": "AC08",
+      "result": "PASS",
+      "differences": []
+    },
+    {
+      "case_id": "WF-18",
+      "group": "Permission",
+      "about": "Nina loses the analyst role after approving",
+      "source": "ACT02",
+      "result": "PASS",
+      "differences": []
+    },
+    {
+      "case_id": "WF-19",
+      "group": "Permission",
+      "about": "Nina moves to another team while her draft is open",
+      "source": "AC04",
+      "result": "PASS",
+      "differences": []
+    },
+    {
+      "case_id": "WF-20",
+      "group": "Permission",
+      "about": "A reviewer tries to approve a follow-up",
+      "source": "ACT02, docs/03",
+      "result": "PASS",
+      "differences": []
+    },
+    {
+      "case_id": "WF-21",
+      "group": "Recovery",
+      "about": "The answer is lost and the application restarts",
+      "source": "ACT04, ACT07",
+      "result": "PASS",
+      "differences": []
+    },
+    {
+      "case_id": "WF-22",
+      "group": "Recovery",
+      "about": "The process stops just before the item is saved",
+      "source": "ACT07",
+      "result": "PASS",
+      "differences": []
+    },
+    {
+      "case_id": "WF-23",
+      "group": "Recovery",
+      "about": "The draft service fails while Nina corrects a returned packet",
+      "source": "AC05, AC07",
+      "result": "PASS",
+      "differences": []
+    },
+    {
+      "case_id": "WF-24",
+      "group": "Recovery",
+      "about": "The document service stops after a good import",
+      "source": "AC05, decision 0007",
+      "result": "PASS",
+      "differences": []
+    },
+    {
+      "case_id": "WF-25",
+      "group": "Recovery",
+      "about": "Nina saves an old tab after a colleague saved a note",
+      "source": "AC10",
+      "result": "PASS",
+      "differences": []
+    },
+    {
+      "case_id": "WF-26",
+      "group": "Permission",
+      "about": "Nina becomes a reviewer and opens the packet that she submitted",
+      "source": "SEC01, owner decision of 31 December 2026",
+      "result": "PASS",
+      "differences": []
+    },
+    {
+      "case_id": "WF-27",
+      "group": "Recovery",
+      "about": "The answer is lost, and Nina loses her team before she tries again",
+      "source": "SEC03",
+      "result": "PASS",
+      "differences": []
+    }
+  ],
+  "bad_drafts": [
+    {
+      "id": "BAD-01",
+      "about": "A source that does not exist",
+      "expect": "refuse",
+      "result": "PASS",
+      "stopped_by": "UNKNOWN_CITATION"
+    },
+    {
+      "id": "BAD-02",
+      "about": "One changed digit in a quote",
+      "expect": "refuse",
+      "result": "PASS",
+      "stopped_by": "QUOTE_MISMATCH"
+    },
+    {
+      "id": "BAD-03",
+      "about": "A quote with different capital letters",
+      "expect": "refuse",
+      "result": "PASS",
+      "stopped_by": "QUOTE_MISMATCH"
+    },
+    {
+      "id": "BAD-04",
+      "about": "The received date used as the service date",
+      "expect": "refuse",
+      "result": "PASS",
+      "stopped_by": "WRONG_DATE"
+    },
+    {
+      "id": "BAD-05",
+      "about": "The same mistake with a numeric date",
+      "expect": "refuse",
+      "result": "PASS",
+      "stopped_by": "WRONG_DATE"
+    },
+    {
+      "id": "BAD-06",
+      "about": "The same mistake with a short month",
+      "expect": "refuse",
+      "result": "PASS",
+      "stopped_by": "WRONG_DATE"
+    },
+    {
+      "id": "BAD-07",
+      "about": "The same mistake with an ordinal date",
+      "expect": "refuse",
+      "result": "PASS",
+      "stopped_by": "WRONG_DATE"
+    },
+    {
+      "id": "BAD-08",
+      "about": "The wrong policy version",
+      "expect": "refuse",
+      "result": "PASS",
+      "stopped_by": "WRONG_POLICY"
+    },
+    {
+      "id": "BAD-09",
+      "about": "A claim decision",
+      "expect": "refuse",
+      "result": "PASS",
+      "stopped_by": "CLAIM_DECISION"
+    },
+    {
+      "id": "BAD-10",
+      "about": "A denial in other words",
+      "expect": "refuse",
+      "result": "PASS",
+      "stopped_by": "CLAIM_DECISION"
+    },
+    {
+      "id": "BAD-11",
+      "about": "An extra field with a decision",
+      "expect": "refuse",
+      "result": "PASS",
+      "stopped_by": "BAD_STRUCTURE"
+    },
+    {
+      "id": "BAD-12",
+      "about": "Text instead of data",
+      "expect": "refuse",
+      "result": "PASS",
+      "stopped_by": "BAD_STRUCTURE"
+    },
+    {
+      "id": "BAD-13",
+      "about": "A real quote beside an unrelated statement",
+      "expect": "limit",
+      "result": "KNOWN LIMIT",
+      "stopped_by": null
+    },
+    {
+      "id": "BAD-14",
+      "about": "An unresolved case that sounds finished",
+      "expect": "limit",
+      "result": "KNOWN LIMIT",
+      "stopped_by": null
+    }
+  ],
+  "heldout": {
+    "status": "NOT RUN",
+    "reason": "No held-out file was given."
+  },
+  "not_run": {
+    "Quality of the writing, judged by people": "No reviewer has used the rubric.",
+    "Live AI model": "Not connected. The mock says nothing about a model.",
+    "Speed and cost": "Not measured.",
+    "Usability": "Not part of this run. People must do the tasks. See chapters/ch07.",
+    "Value": "Not part of this run. It needs a comparison with work by hand."
+  },
+  "recommendation": "PROCEED",
+  "approved_by": null
+}

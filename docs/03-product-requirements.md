@@ -85,4 +85,16 @@ Submission requires analyst permission, valid revision, valid citations, and exp
 
 Every one of these must be checked in the stored data, not only in the message.
 
+## Acceptance tests for access and history (Chapter 8)
+
+| ID | Condition | Required result |
+|---|---|---|
+| SEC01 | A person submitted any revision of a packet and is now a reviewer | They cannot review or return it; another reviewer can |
+| SEC02 | Access is removed while an item is being recorded | The change that is saved first wins; no item after a saved removal |
+| SEC03 | An action is repeated after access was lost | Refused; the first result is not shown and not repeated |
+| SEC04 | A follow-up changes state | The history names the person, the follow-up and its version; older entries are not guessed |
+| SEC05 | Any page or download is used by the wrong team or role | Refused without content; the work is unchanged; the right people can still use it |
+| SEC06 | An attempt is refused | Who, kind of action, code, time and reference are recorded; no ID or content |
+| SEC07 | Work, conflicts and failures happen | The application log holds no typed text and no source text |
+
 These are project criteria, not universal industry thresholds. Record evidence for each in the release scorecard.

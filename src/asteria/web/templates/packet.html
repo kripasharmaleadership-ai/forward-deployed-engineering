@@ -75,6 +75,11 @@
     <button class="main">Start revision {{ packet.revision + 1 }}</button>
   </form>
 </section>
+{% elif packet.lifecycle == "SUBMITTED" and own_work %}
+<section>
+  <h2>Someone else must review this packet</h2>
+  <p>You submitted this packet, so you cannot review it. Ask another reviewer in your team.</p>
+</section>
 {% elif packet.lifecycle == "SUBMITTED" and reviewer %}
 <section>
   <h2>Your review of revision {{ packet.revision }}</h2>

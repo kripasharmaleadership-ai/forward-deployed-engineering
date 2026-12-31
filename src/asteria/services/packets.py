@@ -31,6 +31,7 @@ from asteria.errors import (
     AsteriaError,
     ContentWithheldError,
     EvidenceChangedError,
+    ForbiddenActionError,
     GapsNotAcknowledgedError,
     InputError,
     InvalidStateError,
@@ -125,6 +126,8 @@ class AuditView(BaseModel):
     event_type: str
     actor_id: str
     revision: int | None
+    follow_up_id: str | None
+    follow_up_version: int | None
     result: str
     created_at: datetime
 
@@ -243,6 +246,8 @@ class PacketService:
                         event_type=e.event_type,
                         actor_id=e.actor_id,
                         revision=e.revision,
+                        follow_up_id=e.follow_up_id,
+                        follow_up_version=e.follow_up_version,
                         result=e.result,
                         created_at=e.created_at,
                     )
@@ -417,6 +422,11 @@ class PacketService:
             row = session.get_one(PacketRevisionRow, (packet_id, packet.revision))
             if row.revision != revision or row.lifecycle != Lifecycle.SUBMITTED:
                 raise InvalidStateError("This revision is not waiting for a review.")
+            if _submitted_any(session, packet_id, principal_id):
+                raise ForbiddenActionError(
+                    "You submitted this packet, so someone else must review it.",
+                    "Ask another reviewer in your team to review it.",
+                )
             view = self._packet_view(session, access, packet, row)
             if outcome == "REVIEWED" and view.content_withheld:
                 raise ContentWithheldError("You can no longer see everything in this packet.")
@@ -436,6 +446,12 @@ class PacketService:
             return _outcome(packet, row)
 
         return self._once(principal_id, packet_id, Role.REVIEWER, "review", key, payload, act)
+
+    def submitted(self, principal_id: str, packet_id: str) -> bool:
+        """Did this person submit any revision? If so, they may not review the packet."""
+        with Session(self._engine) as session:
+            self._open(session, principal_id, packet_id)
+            return _submitted_any(session, packet_id, principal_id)
 
     def interrupt_unfinished(self) -> int:
         """At start-up, close attempts that were cut off. Nothing will finish them now."""
@@ -698,6 +714,10 @@ def _packet(session: Session, request_id: str) -> PacketRow | None:
 def _revisions(session: Session, packet_id: str) -> list[PacketRevisionRow]:
     query = select(PacketRevisionRow).where(PacketRevisionRow.packet_id == packet_id)
     return list(session.scalars(query.order_by(PacketRevisionRow.revision)))
+
+
+def _submitted_any(session: Session, packet_id: str, principal_id: str) -> bool:
+    return any(r.submitted_by == principal_id for r in _revisions(session, packet_id))
 
 
 def _submitted(row: PacketRevisionRow) -> bool:

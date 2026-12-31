@@ -10,7 +10,7 @@ from asteria.domain.models import Role
 from asteria.domain.packet import digest
 from asteria.errors import ForbiddenActionError, InputError, KeyReusedError
 from asteria.services.evidence import Access
-from asteria.storage.tables import AuditEventRow, IdempotencyRow
+from asteria.storage.tables import AuditEventRow, FollowUpRow, IdempotencyRow
 from asteria.trace import trace_id
 
 
@@ -78,6 +78,7 @@ def audit(
     event_type: str,
     revision: int | None = None,
     result: str = "SUCCEEDED",
+    follow_up: FollowUpRow | None = None,
 ) -> None:
     session.add(
         AuditEventRow(
@@ -86,6 +87,8 @@ def audit(
             actor_id=access.principal_id,
             event_type=event_type,
             revision=revision,
+            follow_up_id=follow_up.follow_up_id if follow_up else None,
+            follow_up_version=follow_up.version if follow_up else None,
             result=result,
             trace_id=trace_id(),
             created_at=now(),

@@ -45,6 +45,12 @@ These routes record a simulated follow-up. None of them sends a message. A page 
 
 New error codes, all with status 409: `NOT_APPROVED`, `PROPOSAL_EXPIRED`, `GAP_CLOSED`, `FOLLOW_UP_EXISTS`, and `LIMIT_REACHED`.
 
+### Access and history (Chapter 8)
+
+- `GET /packets/{id}/history` now returns `follow_up_id` and `follow_up_version` for each action. They are null for other actions, and for actions from before this change.
+- `POST /packets/{id}/reviews` returns 403 `FORBIDDEN_ACTION` if the person submitted any revision of the packet.
+- Every 403 or 404 from a known address is recorded without the ID. There is no API for this list. Use `asteria refusals`.
+
 Use opaque IDs. A deliberate 404 response can conceal resource existence from unauthorised users; use it consistently. Distinguish forbidden action on a visible object (403) from unauthenticated access (401). Invalid payload 422; stale state/idempotency conflict 409; upstream unavailable 503; throttled requests 429. Include stable machine-readable error codes.
 
 ## Error envelope

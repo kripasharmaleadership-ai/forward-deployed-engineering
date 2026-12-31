@@ -53,7 +53,7 @@ Each case has an expected result, a reason, and the requirement it comes from. I
 
 | Question | What happens today | Why it matters |
 |---|---|---|
-| May someone review a packet that they submitted, if their role changes? | It is allowed. We tried it | The requirements do not say. Many teams want a second person |
+| May someone review a packet that they submitted, if their role changes? | It is allowed. We tried it | The requirements do not say. Many teams want a second person. **Answered later:** no, see [decision 0015](../../../docs/decisions/0015-another-person-reviews.md) |
 | Policy version 2 asks for the "service confirmation reference". Is the record number enough? | The packet shows the record number, and nothing checks for another reference. It is called complete | If the policy owner means something else, 2026 packets could be called complete too early |
 | What result is good enough for usability and value? | Not set | It must be agreed before anyone sees a result |
 | Should the new review cycle be built? | Not built. The analyst is told to ask the team lead | See [decision 0014](../../../docs/decisions/0014-a-new-linked-review-cycle.md) |

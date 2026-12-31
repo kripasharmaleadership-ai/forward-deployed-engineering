@@ -247,6 +247,15 @@ class AuditEventRow(Base):
     """The application only adds rows here. It holds no source text, notes, or reasons."""
 
     __tablename__ = "audit_events"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["follow_up_id", "follow_up_version"],
+            ["follow_up_versions.follow_up_id", "follow_up_versions.version"],
+        ),
+        CheckConstraint(
+            "(follow_up_id IS NULL) = (follow_up_version IS NULL)", "follow_up_has_version"
+        ),
+    )
 
     event_id: Mapped[int] = mapped_column(Identity(always=True), primary_key=True)
     request_id: Mapped[str] = mapped_column(ForeignKey("requests.request_id"))
@@ -254,7 +263,23 @@ class AuditEventRow(Base):
     actor_id: Mapped[str]
     event_type: Mapped[str]
     revision: Mapped[int | None]
+    follow_up_id: Mapped[str | None]
+    follow_up_version: Mapped[int | None]
     result: Mapped[str]
+    trace_id: Mapped[str]
+    created_at: Mapped[datetime]
+
+
+class RefusalRow(Base):
+    """An attempt that was refused. It does not say which packet, request, or follow-up."""
+
+    __tablename__ = "refusals"
+    __table_args__ = (CheckConstraint("code IN ('NOT_FOUND', 'FORBIDDEN_ACTION')", "code"),)
+
+    refusal_id: Mapped[int] = mapped_column(Identity(always=True), primary_key=True)
+    actor_id: Mapped[str]
+    action: Mapped[str]
+    code: Mapped[str]
     trace_id: Mapped[str]
     created_at: Mapped[datetime]
 
