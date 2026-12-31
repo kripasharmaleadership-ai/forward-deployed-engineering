@@ -360,6 +360,9 @@ def test_journeys_1_and_3_in_the_pages(client: TestClient) -> None:
     form = _form(client.get(packet), f"{packet}/review")
     page = client.post(f"{packet}/review", data={**form, "outcome": "REVIEWED"})
     assert "This does not approve a claim" in page.text
+    _choose(client, "nina")
+    assert "If new evidence arrives, this packet stays as it is" in client.get(packet).text
+    _choose(client, "reviewer-a")
     old = client.get(packet, params={"revision": 1})
     assert "You are reading an older revision" in old.text
     assert "The service date decides." not in old.text

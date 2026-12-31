@@ -214,6 +214,21 @@ def test_the_database_refuses_to_change_a_submitted_revision(
     assert packets.packet("nina", sent.packet_id).lifecycle is Lifecycle.SUBMITTED
 
 
+def test_new_evidence_after_a_review_changes_nothing_and_says_what_to_do(
+    packets: PacketService, stocked: Engine, settings: Settings
+) -> None:
+    sent = _submit(packets, "REQ-104")
+    done = packets.review(
+        "reviewer-a", sent.packet_id, key="review-1", revision=1, outcome="REVIEWED"
+    )
+    before = packets.packet("nina", sent.packet_id).snapshot
+    sync(stocked, build_source(settings.sample_data, "new-version"))
+    with pytest.raises(InvalidStateError) as stopped:
+        packets.draft("nina", "REQ-104", key="draft-2", expected_change=done.change)
+    assert "new evidence" in stopped.value.next_action
+    assert packets.packet("nina", sent.packet_id).snapshot == before
+
+
 def test_only_a_draft_can_be_edited(packets: PacketService) -> None:
     sent = _submit(packets, "REQ-104")
     with pytest.raises(InvalidStateError):

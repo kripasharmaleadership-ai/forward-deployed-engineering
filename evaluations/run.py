@@ -24,6 +24,7 @@ from typing import Any
 
 from sqlalchemy import Engine, create_engine, text
 from sqlalchemy.orm import Session
+from workflow import run_workflow_case
 
 from asteria.adapters.mock_provider import MockProvider
 from asteria.adapters.synthetic import SOURCE_NAME, SyntheticSource, load_items
@@ -60,25 +61,28 @@ def temporary_database(settings: Settings) -> Iterator[Engine]:
         admin.dispose()
 
 
+def document_from(record: list[Any]) -> dict[str, Any]:
+    document_id, kind, words, *more = record
+    extra = more[0] if more else {}
+    document = {
+        "document_id": document_id,
+        "document_version": extra.get("version", 1),
+        "document_type": kind,
+        "team_id": extra.get("team", "team-a"),
+        "updated_at": "2026-02-27T10:00:00Z",
+        "passages": [{"passage_id": "p1", "text": words}],
+    }
+    if "case_reference" in extra:
+        document["case_reference"] = extra["case_reference"]
+    else:
+        document["request_id"] = extra.get("request", REQUEST)
+    return document
+
+
 def documents_for(case: dict[str, Any], settings: Settings) -> list[dict[str, Any]]:
     policies = load_items(settings.sample_data / "documents.json")
     documents = [d for d in policies if d["document_type"] == "policy"]
-    for record in case["records"]:
-        document_id, kind, words, *more = record
-        extra = more[0] if more else {}
-        document = {
-            "document_id": document_id,
-            "document_version": extra.get("version", 1),
-            "document_type": kind,
-            "team_id": extra.get("team", "team-a"),
-            "updated_at": "2026-02-27T10:00:00Z",
-            "passages": [{"passage_id": "p1", "text": words}],
-        }
-        if "case_reference" in extra:
-            document["case_reference"] = extra["case_reference"]
-        else:
-            document["request_id"] = extra.get("request", REQUEST)
-        documents.append(document)
+    documents += [document_from(record) for record in case["records"]]
     return documents
 
 
@@ -338,24 +342,32 @@ def evaluate(heldout: Path | None, with_tests: bool) -> dict[str, Any]:
     settings = Settings()
     development = json.loads((HERE / "cases/development.json").read_text("utf-8"))
     bad = json.loads((HERE / "cases/bad-drafts.json").read_text("utf-8"))
+    flows = json.loads((HERE / "cases/workflow.json").read_text("utf-8"))
     started = datetime.now(UTC)
     held: dict[str, Any] = {"status": "NOT RUN", "reason": "No held-out file was given."}
-    with temporary_database(settings) as engine:
+    # The tests use their own databases, so they can run at the same time as the cases.
+    with ThreadPoolExecutor(1) as pool, temporary_database(settings) as engine:
+        testing = pool.submit(run_tests) if with_tests else None
         cases = [run_case(engine, settings, c) for c in development["cases"]]
         base = development["cases"][0]
         drafts = [run_bad_draft(engine, settings, base, b) for b in bad["drafts"]]
+        workflow = [
+            run_workflow_case(engine, load_case(engine, settings, c), document_from, c)
+            for c in flows["cases"]
+        ]
         if heldout:
             data = json.loads(heldout.read_text("utf-8"))
             results = [run_case(engine, settings, c) for c in data["cases"]]
             held = {"status": "RUN", "written_by": data["written_by"], "cases": results}
         with engine.connect() as connection:
             database = connection.scalar(text("SHOW server_version"))
-    tests = run_tests() if with_tests else None
+        tests = testing.result() if testing else None
     everything = cases + held.get("cases", [])
     criteria = judge_criteria(tests, everything, drafts)
     gates = {
         "No disclosure of restricted content": not any(c["disclosures"] for c in everything),
         "Every labelled case matches": all(c["result"] == "PASS" for c in everything),
+        "Every workflow case matches": all(c["result"] == "PASS" for c in workflow),
         "No bad draft was saved": all(d["result"] != "FAIL" for d in drafts),
         "All acceptance criteria that apply passed": all(
             c["result"] == "PASS" or (c["note"] and c["result"] == "NOT RUN")
@@ -379,12 +391,15 @@ def evaluate(heldout: Path | None, with_tests: bool) -> dict[str, Any]:
         "gates": {k: "PASS" if v else "FAIL" for k, v in gates.items()},
         "criteria": criteria,
         "development": cases,
+        "workflow": workflow,
         "bad_drafts": drafts,
         "heldout": held,
         "not_run": {
             "Quality of the writing, judged by people": "No reviewer has used the rubric.",
             "Live AI model": "Not connected. The mock says nothing about a model.",
             "Speed and cost": "Not measured.",
+            "Usability": "Not part of this run. People must do the tasks. See chapters/ch07.",
+            "Value": "Not part of this run. It needs a comparison with work by hand.",
         },
         "recommendation": "PROCEED" if all(gates.values()) else "REVISE",
         "approved_by": None,
@@ -444,7 +459,27 @@ def markdown(card: dict[str, Any]) -> str:
             detail = "<br>".join(problems) or "None"
             lines.append(f"| {c['case_id']} | {c['about']} | {c['result']} | {detail} |")
         lines.append("")
-    lines += ["## Bad drafts", "", "| ID | Situation | Result | Stopped by |", "|---|---|---|---|"]
+    passed = sum(c["result"] == "PASS" for c in card["workflow"])
+    lines += [
+        "## Workflow cases",
+        "",
+        f"**Development:** {passed} of {len(card['workflow'])} match.",
+        "",
+        "| Case | Group | Situation | Result | Differences |",
+        "|---|---|---|---|---|",
+    ]
+    lines += [
+        f"| {c['case_id']} | {c['group']} | {c['about']} | {c['result']} | "
+        f"{'<br>'.join(c['differences']) or 'None'} |"
+        for c in card["workflow"]
+    ]
+    lines += [
+        "",
+        "## Bad drafts",
+        "",
+        "| ID | Situation | Result | Stopped by |",
+        "|---|---|---|---|",
+    ]
     lines += [
         f"| {d['id']} | {d['about']} | {d['result']} | {d['stopped_by'] or 'Nothing'} |"
         for d in card["bad_drafts"]

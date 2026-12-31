@@ -19,6 +19,8 @@ The Chapter 5 exercise is in `chapters/ch05`. It has the Friday outcome, workflo
 
 The Chapter 6 exercise is in `chapters/ch06`. It has an action brief, tool contracts, approval rules, an evaluation plan, and the evidence for M6. No reader has tried it yet. See the [author handoff](author-handoffs/ch06.md).
 
+The Chapter 7 exercise is in `chapters/ch07`. It has an evaluation plan, a results report, a failure log, and materials for people to test the application. **No person has used those materials yet.** See the [author handoff](author-handoffs/ch07.md).
+
 The code in `src/asteria` can import invented documents from a synthetic service, choose a policy version, and show the evidence and gaps for a request. An analyst can prepare, submit, and correct a packet, and a reviewer can return it or finish the review. This works in the browser and through an API on one computer. A fixed template writes the drafts.
 
 An analyst can also prepare a follow-up for a gap, approve its exact text, and record it in a local queue. This is a simulation and sends nothing.
@@ -51,7 +53,7 @@ No sign-in, AI model, agent, real message, connection to a real source, release 
 | Criteria | AC01 to AC08, AC10 to AC12, AC14, AC15 | AC09 (same reason) | AC13 |
 | Follow-up criteria | ACT01 to ACT09 | None | None |
 
-"Covered" means that a test in this repository passes. The [scorecard](../evaluations/reports/m6-run.md) checks them together.
+"Covered" means that a test in this repository passes. The [scorecard](../evaluations/reports/ch07-second-run.md) checks them together.
 
 ## Differences from the specification
 
@@ -85,10 +87,12 @@ Fictional evidence-preparation workflow; no claims/clinical decisions; Python/Fa
 
 **31 December 2026, M6.** Windows 11, Python 3.13.1 and 3.12.5, PostgreSQL 17.5, Microsoft Edge. Migration 0003 and a second invented analyst added, so existing databases need `asteria setup`. No new packages. 228 tests pass. Commands and results are in the [action evidence](../chapters/ch06/worked-example/action-evidence.md). Design records 0012 to 0014 added. NOT RUN: live model or agent, held-out cases, independent security review, containers, macOS, Linux, screen readers. See the [author handoff](author-handoffs/ch06.md). Next: the owner chooses between the linked review cycle (0014) and Chapter 7.
 
+**31 December 2026, Chapter 7 evaluation.** Built on commit `303fef2`. Windows 11, Python 3.13.1 and 3.12.5, PostgreSQL 17.5. Twenty-five workflow cases added to the evaluation. In the first run, all 228 tests passed and three cases did not match: two application messages gave advice that did not help, and one case was wrong. All were corrected, and 230 tests now pass. Results are in the [results report](../chapters/ch07/worked-example/results-report.md). NOT RUN: tasks with people, comparison with work by hand, held-out cases, human rubric, independent review, live model. The Promptfoo integration in `docs/10` was not added, because no model is connected. See the [author handoff](author-handoffs/ch07.md). Next: people do the human tasks, and the owner answers four [open questions](../chapters/ch07/worked-example/evaluation-plan.md#questions-for-the-owner).
+
 ## Session log template
 
 Date; requested milestone; environment; files changed; actual commands/results; acceptance IDs checked; tests not run and why; decisions/ADRs; deviations; known defects; next step; author handoff path; commit ID if available.
 
 ## Book continuity
 
-Chapters 1 to 6 are drafted in the authoring conversation. Chapters 7–12 will be written later against verified implementation evidence. Preserve chapter titles and the story's distinction between observations, hypotheses and demonstrated outcomes. Code generation does not authorise manuscript rewrites.
+Chapters 1 to 6 are drafted in the authoring conversation. Chapter 7 will use the evaluation evidence in `chapters/ch07`. Chapters 8–12 will be written later against verified implementation evidence. Preserve chapter titles and the story's distinction between observations, hypotheses and demonstrated outcomes. Code generation does not authorise manuscript rewrites.

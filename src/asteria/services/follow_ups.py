@@ -298,6 +298,11 @@ class FollowUpService:
                 return done
             if row.state == FollowUpState.ENQUEUED:
                 raise InvalidStateError("This follow-up is already in the queue.", RELOAD)
+            if row.state == FollowUpState.CANCELLED:
+                raise InvalidStateError(
+                    "This follow-up was cancelled, so nothing was recorded.",
+                    "Start a new follow-up for the gap if the question is still needed.",
+                )
             approval = session.get(FollowUpApprovalRow, (follow_up_id, row.version))
             if row.state != FollowUpState.APPROVED or approval is None or version != row.version:
                 raise ApprovalError("This exact text has not been approved.")

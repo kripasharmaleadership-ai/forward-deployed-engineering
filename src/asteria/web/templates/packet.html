@@ -6,7 +6,8 @@
 <section class="status" role="status">
   <p><strong>{{ packet.lifecycle|words }}</strong></p>
   <p><strong>{{ packet.completeness|words }}</strong></p>
-  {% if packet.lifecycle == "REVIEWED" %}<p>The reviewer has finished checking this packet. This does not approve a claim{% if packet.completeness == "PARTIAL" %}, and the gaps are still open{% endif %}.</p>{% endif %}
+  {% if packet.lifecycle == "REVIEWED" %}<p>The reviewer has finished checking this packet. This does not approve a claim{% if packet.completeness == "PARTIAL" %}, and the gaps are still open{% endif %}.</p>
+  {% if not reviewer %}<p>If new evidence arrives, this packet stays as it is. Tell your team lead, because this version cannot start a new review.</p>{% endif %}{% endif %}
 </section>
 {% if packet.revision != packet.latest_revision %}<p class="notice">You are reading an older revision. <a href="/packets/{{ packet.packet_id }}">Open revision {{ packet.latest_revision }}</a></p>{% endif %}
 {% if packet.review and packet.review.reason %}

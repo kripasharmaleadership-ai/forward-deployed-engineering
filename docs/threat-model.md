@@ -31,6 +31,7 @@ flowchart TD
 | A draft states a decision | Unknown fields and common decision words are refused | BAD-09 to BAD-11 | Other wording can pass |
 | A real quote sits beside a statement that it does not support | A reviewer reads every packet | BAD-13, BAD-14 | **The automatic checks cannot find this** |
 | A confirmation disagrees with the request | The date becomes disputed and no policy is chosen | DEV-16, DEV-17 | Only dates in passages that mention a service are compared |
+| Someone reviews a packet that they submitted | None. A person has one role, but if the role changes it is allowed | We tried it by hand | **The owner must decide whether a second person is required** |
 | Someone changes a submitted packet | A database trigger refuses it | AC07 | A database administrator can remove the trigger |
 | Someone changes the list of actions | The application only adds to it | `services/packets.py` | A database administrator can change it |
 | A repeated or old action causes damage | Action keys and change numbers | AC08, AC10 | |

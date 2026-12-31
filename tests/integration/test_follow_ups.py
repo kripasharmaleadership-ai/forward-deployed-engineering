@@ -451,6 +451,17 @@ def test_a_recorded_item_blocks_a_second_one_until_it_is_cancelled(
     _propose(follow_ups, "analyst-a")
 
 
+def test_a_cancelled_follow_up_is_not_offered_for_approval(
+    follow_ups: FollowUpService, stocked: Engine
+) -> None:
+    item = _approved(follow_ups)
+    follow_ups.cancel("analyst-a", item.follow_up_id, key="cancel", expected_change=item.change)
+    with pytest.raises(InvalidStateError, match="cancelled") as stopped:
+        _record(follow_ups, item)
+    assert "Start a new follow-up" in stopped.value.next_action
+    assert _count(stocked) == 0
+
+
 # Who may act, and what the database refuses
 
 

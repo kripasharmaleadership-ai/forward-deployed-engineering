@@ -17,14 +17,22 @@ This takes about a minute. It uses a temporary database, so your practice packet
 | File | What it is |
 |---|---|
 | [cases/development.json](cases/development.json) | Invented cases, with the expected result for each |
+| [cases/workflow.json](cases/workflow.json) | Invented workflows: delays, repeats, lost permission, and recovery. Each has an expected result and a reason |
 | [cases/bad-drafts.json](cases/bad-drafts.json) | Drafts that must be refused, and wrong drafts that the checks cannot find |
+| [workflow.py](workflow.py) | Performs the workflow cases through the public API |
 | [criteria.json](criteria.json) | Which tests show each requirement |
 | [heldout-template.json](heldout-template.json) | A blank form for cases that the developers have not seen |
 | [rubric.md](rubric.md) | Questions for a person who reviews packets |
 | [reports/m4-first-run.md](reports/m4-first-run.md) | The first scorecard, before any correction |
 | [reports/m4-second-run.md](reports/m4-second-run.md) | The scorecard after the corrections |
 | [reports/m6-run.md](reports/m6-run.md) | The scorecard after the simulated follow-up was added |
+| [reports/ch07-first-run.md](reports/ch07-first-run.md) | The first run with workflow cases. Three of 25 did not match |
+| [reports/ch07-second-run.md](reports/ch07-second-run.md) | The scorecard after the corrections |
 | [reports/release-recommendation.md](reports/release-recommendation.md) | What the results allow us to do next |
+
+## What it cannot tell you
+
+A scorecard covers one question: is the application correct for these cases? It says nothing about whether people understand it, or whether it saves effort. [Chapter 7](../chapters/ch07/README.md) has a worksheet and a protocol for those questions. Nobody has used them yet.
 
 ## Rules for a fair result
 

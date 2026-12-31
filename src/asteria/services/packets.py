@@ -723,6 +723,12 @@ def _for_drafting(
     if packet is None:
         return None, None
     current = session.get_one(PacketRevisionRow, (packet.packet_id, packet.revision))
+    if current.lifecycle == Lifecycle.REVIEWED:
+        raise InvalidStateError(
+            "The review of this packet is finished, so it cannot be drafted again.",
+            "The reviewed packet stays as it is. If new evidence arrived, tell your team lead. "
+            "This version cannot start a new review.",
+        )
     if current.lifecycle not in (Lifecycle.DRAFT, Lifecycle.RETURNED):
         raise InvalidStateError("This packet was already submitted, so it cannot be drafted again.")
     return packet, current
