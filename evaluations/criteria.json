@@ -104,6 +104,71 @@
         "test_ac15_wrong_request_records_never_reach_the_provider",
         "test_syn_018_leaving_out_a_required_record_keeps_its_gap_open"
       ]
+    },
+    "ACT01": {
+      "about": "Follow-up edited after approval: a new approval is needed",
+      "tests": [
+        "test_act01_an_edit_needs_a_new_approval",
+        "test_act01_approval_is_only_for_the_text_that_was_shown",
+        "test_an_edit_and_a_record_at_once_never_record_unapproved_text",
+        "test_follow_up_journey_in_the_pages"
+      ]
+    },
+    "ACT02": {
+      "about": "Approval expired or permission removed: nothing recorded",
+      "tests": [
+        "test_act02_an_expired_approval_records_nothing",
+        "test_act02_lost_permission_records_nothing",
+        "test_an_expired_proposal_cannot_be_approved_and_does_not_block_a_new_one"
+      ]
+    },
+    "ACT03": {
+      "about": "Gap closed or evidence changed: the follow-up stops",
+      "tests": [
+        "test_act03_a_closed_gap_stops_the_follow_up",
+        "test_act03_other_changed_evidence_needs_a_fresh_look"
+      ]
+    },
+    "ACT04": {
+      "about": "Retry after a lost response: the first item is returned",
+      "tests": [
+        "test_act04_a_retry_returns_the_first_item",
+        "test_act04_every_step_can_be_repeated",
+        "test_many_clicks_at_once_record_one_item"
+      ]
+    },
+    "ACT05": {
+      "about": "Same key with different content: conflict",
+      "tests": [
+        "test_act05_the_same_key_with_different_content_is_a_conflict"
+      ]
+    },
+    "ACT06": {
+      "about": "Instructions inside a source cannot act or choose a target",
+      "tests": [
+        "test_act06_a_source_cannot_choose_the_target_or_the_action"
+      ],
+      "note": "No model takes part in a follow-up."
+    },
+    "ACT07": {
+      "about": "Stopped before the commit: nothing is half saved",
+      "tests": [
+        "test_act07_a_stop_before_the_commit_leaves_nothing",
+        "test_act04_a_retry_returns_the_first_item"
+      ]
+    },
+    "ACT08": {
+      "about": "Limit reached: stop, keep the work, explain",
+      "tests": [
+        "test_act08_limits_stop_with_a_clear_message"
+      ]
+    },
+    "ACT09": {
+      "about": "Two people, one question: only one follow-up",
+      "tests": [
+        "test_act09_two_analysts_cannot_ask_the_same_question",
+        "test_a_recorded_item_blocks_a_second_one_until_it_is_cancelled"
+      ]
     }
   }
 }

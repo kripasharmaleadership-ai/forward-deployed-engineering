@@ -69,7 +69,7 @@ def main(argv: list[str] | None = None) -> int:
 def _run(args: argparse.Namespace, settings: Settings, engine: Engine) -> None:
     if args.command != "setup" and not inspect(engine).has_table("sync_state"):
         raise ConfigurationError("The database has no tables yet.", "Run: asteria setup")
-    if args.command == "web" and not inspect(engine).has_table("packets"):
+    if args.command == "web" and not inspect(engine).has_table("queue_items"):
         raise ConfigurationError("The database needs the newer tables.", "Run: asteria setup")
     match args.command:
         case "setup":

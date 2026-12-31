@@ -22,6 +22,10 @@ All 175 automatic tests passed. Seven of 31 labelled examples failed.
 | Three wrong dates passed because of how they were written | A received date could look like a service date | More forms are read. Unclear forms are refused |
 | "The claim should be approved" and "not eligible" passed | A packet must never state a decision | Decision words are refused |
 
+## After M6
+
+The simulated queue has been built. The [M6 scorecard](m6-run.md) repeats all the cases and adds ACT01 to ACT09. The recommendation for a live model, a pilot, and shared use has **not** changed. A real message is also **STOP**: no channel, recipient, or use of the data has been approved.
+
 ## What still limits these results
 
 - The cases that led to the corrections cannot prove that they work in general. Held-out cases were **NOT RUN**.

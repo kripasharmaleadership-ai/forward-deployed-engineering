@@ -28,6 +28,23 @@ Implement `/api/v1` routes and document actual examples in generated OpenAPI and
 - A failed output check returns 502. Requests are not throttled, so 429 is not used.
 - `GET /openapi.json` is at `/api/v1/openapi.json`. The interactive pages are off.
 
+### Follow-ups (M6)
+
+These routes record a simulated follow-up. None of them sends a message. A page uses the same service.
+
+| Method and route | Purpose | Main checks |
+|---|---|---|
+| GET /requests/{id}/follow-ups | Open gaps, and every follow-up for them | Analyst or reviewer in the team |
+| POST /requests/{id}/follow-ups | Write one proposal for one gap | Analyst; idempotency key; one open follow-up per gap |
+| GET /follow-ups/{id} | One follow-up, its version, and its digest | Same access as the request |
+| PATCH /follow-ups/{id} | Save new text as a new version | Analyst; `expected_change`; the old approval ends |
+| POST /follow-ups/{id}/approve | Approve one version | Analyst; key; version and digest; evidence; 24 hours |
+| POST /follow-ups/{id}/enqueue | Record it in the local queue | Analyst; key; everything is checked again |
+| POST /follow-ups/{id}/cancel | Take it out of the queue | Analyst; key; `expected_change` |
+| GET /queue | Recorded items for the person's teams | Team filtering |
+
+New error codes, all with status 409: `NOT_APPROVED`, `PROPOSAL_EXPIRED`, `GAP_CLOSED`, `FOLLOW_UP_EXISTS`, and `LIMIT_REACHED`.
+
 Use opaque IDs. A deliberate 404 response can conceal resource existence from unauthorised users; use it consistently. Distinguish forbidden action on a visible object (403) from unauthenticated access (401). Invalid payload 422; stale state/idempotency conflict 409; upstream unavailable 503; throttled requests 429. Include stable machine-readable error codes.
 
 ## Error envelope

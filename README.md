@@ -6,7 +6,7 @@ A forward deployed engineer (FDE) works beside the people who have a problem, fi
 
 > [!IMPORTANT]
 > **Project status: the first version works on one computer, with invented data.**
-> You can prepare an evidence packet, submit it, review it, and correct it in a browser. A fixed template writes the drafts. There is no AI model, sign-in, or connection to a real system. The diagrams below also show planned parts. See [project status](docs/15-project-status.md) for progress.
+> You can prepare an evidence packet, submit it, review it, and correct it in a browser. You can also record a simulated follow-up for missing evidence, which sends nothing. A fixed template writes the drafts. There is no AI model, sign-in, or connection to a real system. The diagrams below also show planned parts. See [project status](docs/15-project-status.md) for progress.
 
 **On this page:** [The story](#the-story) · [What it will do](#what-the-application-will-do) · [How it works](#how-it-works) · [Architecture](#architecture) · [Roadmap](#roadmap) · [Get started](#get-started) · [Chapter map](#chapter-map) · [Documentation](#documentation)
 
@@ -130,19 +130,20 @@ flowchart TD
     M7 --> M8[M8 Adoption and handoff]
 ```
 
-M0 to M4 are built and tested on Windows. M3 is the first one that you can use in a browser. The [build plan](docs/09-build-plan.md) lists the evidence each milestone needs before it counts as done.
+M0 to M4 and M6 are built and tested on Windows. M3 is the first one that you can use in a browser. M5 is optional and has not started. The [build plan](docs/09-build-plan.md) lists the evidence each milestone needs before it counts as done.
 
 ## Get started
 
 ### Try the chapter exercises
 
-Five exercises are ready. Chapters 1 to 3 need no code. Chapters 4 and 5 run the application.
+Six exercises are ready. Chapters 1 to 3 need no code. Chapters 4 to 6 run the application.
 
 - [Chapter 1](chapters/ch01/README.md): write the purpose, map who decides, and turn open questions into tasks.
 - [Chapter 2](chapters/ch02/README.md): study three invented cases and recommend what the team should do next.
 - [Chapter 3](chapters/ch03/README.md): turn a full inbox into a clear promise, and try the Friday demo.
 - [Chapter 4](chapters/ch04/README.md): agree what the data means, then prove one path from a source to a request.
 - [Chapter 5](chapters/ch05/README.md): turn the demo into a working journey, then try to break it.
+- [Chapter 6](chapters/ch06/README.md): decide what the assistant may do, then test the limits of an approval.
 
 Each one has blank templates and Arjun's completed version. The Chapter 3 demo is a single page with invented records. It is not the application.
 
@@ -191,7 +192,7 @@ Then follow [START_HERE.md](START_HERE.md), which has prompts ready to copy. The
 | [3](chapters/ch03/README.md) | Make a Promise You Can Keep — Scope the First Release | Charter, backlog, decision record, and paper demo |
 | [4](chapters/ch04/README.md) | The Data Is Not Ready — Work with Enterprise Reality | Source connector, version and access checks |
 | [5](chapters/ch05/README.md) | The First Useful Version — Build the Whole Workflow | Working interface, API, and citations |
-| 6 | When AI Can Act — Set Limits on Agents | Simulated action with human approval |
+| [6](chapters/ch06/README.md) | When AI Can Act — Set Limits on Agents | Simulated action with human approval |
 | 7 | A Good Demo Is Not Enough — Prove the System Works | Evaluation runner and scorecard |
 | 8 | Trust Has Boundaries — Security, Compliance, and Human Control | Permission tests and threat model |
 | 9 | The First Production Incident — Deploy, Observe, and Recover | Release rehearsal and recovery runbook |
@@ -199,7 +200,7 @@ Then follow [START_HERE.md](START_HERE.md), which has prompts ready to copy. The
 | 11 | Leave Without Leaving a Dependency — Handoff and Reuse | Maintainer exercise, backup and restore |
 | 12 | Your Next Engagement — Demonstrate Your Readiness | Portfolio guide and first-engagement plan |
 
-The material for Chapters 1 to 5 is ready to try. The other outputs are planned. Each chapter will get a Git tag after its material has been built and checked. The [full chapter map](docs/02-chapter-map.md) has the details.
+The material for Chapters 1 to 6 is ready to try. The other outputs are planned. Each chapter will get a Git tag after its material has been built and checked. The [full chapter map](docs/02-chapter-map.md) has the details.
 
 ## Documentation
 

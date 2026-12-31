@@ -1,7 +1,7 @@
 # Project status — update after every milestone
 
 Last specification update: 31 December 2026.
-Current state: M0 TO M4 BUILT AND TESTED LOCALLY, IN MOCK MODE.
+Current state: M0 TO M4 AND M6 BUILT AND TESTED LOCALLY, IN MOCK MODE.
 
 ## What exists
 
@@ -17,13 +17,17 @@ The Chapter 4 exercise is in `chapters/ch04`. It has a source contract, data che
 
 The Chapter 5 exercise is in `chapters/ch05`. It has the Friday outcome, workflow checks, a comparison plan, and the evidence for M2 and M3. No reader has tried it yet. See the [author handoff](author-handoffs/ch05.md).
 
+The Chapter 6 exercise is in `chapters/ch06`. It has an action brief, tool contracts, approval rules, an evaluation plan, and the evidence for M6. No reader has tried it yet. See the [author handoff](author-handoffs/ch06.md).
+
 The code in `src/asteria` can import invented documents from a synthetic service, choose a policy version, and show the evidence and gaps for a request. An analyst can prepare, submit, and correct a packet, and a reviewer can return it or finish the review. This works in the browser and through an API on one computer. A fixed template writes the drafts.
+
+An analyst can also prepare a follow-up for a gap, approve its exact text, and record it in a local queue. This is a simulation and sends nothing.
 
 Chapter 4 settled the partial-packet question: a reviewer accepts a packet with visible gaps after the analyst confirms them.
 
 ## What does not yet exist
 
-No sign-in, AI model, connection to a real source, release tag, hosted demo or performance measurement exists. The history of actions can be changed by anyone with database access. No independent reader has followed the setup.
+No sign-in, AI model, agent, real message, connection to a real source, release tag, hosted demo or performance measurement exists. The history of actions can be changed by anyone with database access. No independent reader has followed the setup.
 
 ## Milestone ledger
 
@@ -35,7 +39,7 @@ No sign-in, AI model, connection to a real source, release tag, hosted demo or p
 | M3 Mock application | DONE | [Implementation evidence](../chapters/ch05/worked-example/implementation-evidence.md) |
 | M4 Evaluation/boundaries | DONE for the mock. Held-out cases, human review, and an independent security review were NOT RUN | [Scorecard](../evaluations/reports/m4-second-run.md), [recommendation](../evaluations/reports/release-recommendation.md), [threat model](threat-model.md) |
 | M5 Optional live adapter | NOT STARTED | Needs explicit live trial authorisation |
-| M6 Simulated actions | NOT STARTED | None |
+| M6 Simulated actions | DONE for the local simulation. No agent has been compared with it | [Action evidence](../chapters/ch06/worked-example/action-evidence.md), [scorecard](../evaluations/reports/m6-run.md) |
 | M7 Operations rehearsal | NOT STARTED | None |
 | M8 Adoption/handoff | NOT STARTED | None |
 
@@ -45,8 +49,9 @@ No sign-in, AI model, connection to a real source, release tag, hosted demo or p
 |---|---|---|---|
 | Scenarios | SYN-001 to SYN-008, SYN-010 to SYN-015, SYN-017, SYN-018 | SYN-009 (text is shown safely, but no live model has read it) | SYN-016 |
 | Criteria | AC01 to AC08, AC10 to AC12, AC14, AC15 | AC09 (same reason) | AC13 |
+| Follow-up criteria | ACT01 to ACT09 | None | None |
 
-"Covered" means that a test in this repository passes. The [scorecard](../evaluations/reports/m4-second-run.md) checks them together.
+"Covered" means that a test in this repository passes. The [scorecard](../evaluations/reports/m6-run.md) checks them together.
 
 ## Differences from the specification
 
@@ -55,7 +60,8 @@ No sign-in, AI model, connection to a real source, release tag, hosted demo or p
 - Source text is stored as numbered passages. Each packet revision keeps its own copy, so there is no evidence-link table.
 - A provider does not return gaps. They come only from the rules.
 - The API differs in a few places. See [API and interface](06-api-and-ui.md#what-was-built-and-why-it-differs).
-- A reviewed packet cannot be opened again, even if missing evidence arrives later. The requirements do not say what should happen. In the Chapter 6 draft, the operations manager and the reviewer choose a new, linked review cycle. It has not been built.
+- A reviewed packet cannot be opened again, even if missing evidence arrives later. The requirements do not say what should happen. In the Chapter 6 draft, the operations manager and the reviewer choose a new, linked review cycle. It has a [decision record](decisions/0014-a-new-linked-review-cycle.md) but has not been built.
+- A follow-up stores a code that identifies its evidence, not a full copy.
 
 ## Owner decisions
 
@@ -77,10 +83,12 @@ Fictional evidence-preparation workflow; no claims/clinical decisions; Python/Fa
 
 **31 December 2026, M4.** Windows 11, Python 3.13.1, PostgreSQL 17.5. The first evaluation run failed 7 of 31 labelled examples while all 175 tests passed. The causes were corrected, and 201 tests now pass. Commands: `python evaluations/run.py --name m4-first-run` and `--name m4-second-run`. Design record 0011 added. NOT RUN: held-out cases, human rubric, independent security review, live model, containers, macOS, Linux. See the [author handoff](author-handoffs/m4.md). Next: M6, the simulated follow-up queue for Chapter 6.
 
+**31 December 2026, M6.** Windows 11, Python 3.13.1 and 3.12.5, PostgreSQL 17.5, Microsoft Edge. Migration 0003 and a second invented analyst added, so existing databases need `asteria setup`. No new packages. 228 tests pass. Commands and results are in the [action evidence](../chapters/ch06/worked-example/action-evidence.md). Design records 0012 to 0014 added. NOT RUN: live model or agent, held-out cases, independent security review, containers, macOS, Linux, screen readers. See the [author handoff](author-handoffs/ch06.md). Next: the owner chooses between the linked review cycle (0014) and Chapter 7.
+
 ## Session log template
 
 Date; requested milestone; environment; files changed; actual commands/results; acceptance IDs checked; tests not run and why; decisions/ADRs; deviations; known defects; next step; author handoff path; commit ID if available.
 
 ## Book continuity
 
-Chapters 1 to 5 are drafted in the authoring conversation. Chapters 6–12 will be written later against verified implementation evidence. Preserve chapter titles and the story's distinction between observations, hypotheses and demonstrated outcomes. Code generation does not authorise manuscript rewrites.
+Chapters 1 to 6 are drafted in the authoring conversation. Chapters 7–12 will be written later against verified implementation evidence. Preserve chapter titles and the story's distinction between observations, hypotheses and demonstrated outcomes. Code generation does not authorise manuscript rewrites.

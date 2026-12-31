@@ -91,6 +91,7 @@
 {% endif %}
 <p class="row">
   <a href="/requests/{{ packet.request_id }}">Request</a>
+  <a href="/requests/{{ packet.request_id }}/follow-ups">Follow-ups</a>
   <a href="/packets/{{ packet.packet_id }}/history">History</a>
   <a href="/api/v1/packets/{{ packet.packet_id }}/export?format=html&amp;revision={{ packet.revision }}">Download as a page</a>
   <a href="/api/v1/packets/{{ packet.packet_id }}/export?format=json&amp;revision={{ packet.revision }}">Download as JSON</a>

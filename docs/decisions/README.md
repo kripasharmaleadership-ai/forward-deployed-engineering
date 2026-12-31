@@ -15,3 +15,6 @@ These records explain choices in the application code. The decisions inside `cha
 | [0009](0009-check-every-draft.md) | Check every draft, including the mock |
 | [0010](0010-pages-without-javascript.md) | Pages from the server, without JavaScript |
 | [0011](0011-disputed-when-records-disagree.md) | A date is disputed when the confirmation disagrees |
+| [0012](0012-fixed-workflow-instead-of-an-agent.md) | Follow-ups use a fixed workflow, not an agent |
+| [0013](0013-approval-belongs-to-one-exact-text.md) | An approval belongs to one exact text |
+| [0014](0014-a-new-linked-review-cycle.md) | New evidence after a review starts a new, linked cycle (not built) |

@@ -22,6 +22,7 @@ from asteria.api import routes
 from asteria.api.common import USER_COOKIE, error_body, status_of
 from asteria.errors import AsteriaError, InputError, NotFoundError
 from asteria.services.evidence import EvidenceService
+from asteria.services.follow_ups import FollowUpService
 from asteria.services.packets import PacketService
 from asteria.trace import start_trace, trace_id
 from asteria.web import pages
@@ -66,7 +67,7 @@ def create_app(engine: Engine, provider: DraftProvider | None = None) -> FastAPI
     # The interactive API pages load scripts from the internet, so they are turned off.
     app = FastAPI(
         title="Asteria Evidence Assistant (invented data, local practice only)",
-        version="0.2.0",
+        version="0.3.0",
         docs_url=None,
         redoc_url=None,
         openapi_url="/api/v1/openapi.json",
@@ -74,6 +75,7 @@ def create_app(engine: Engine, provider: DraftProvider | None = None) -> FastAPI
     )
     app.state.evidence = evidence
     app.state.packets = packets
+    app.state.follow_ups = FollowUpService(engine, evidence, packets)
     app.include_router(routes.router)
     app.include_router(pages.router)
     app.mount("/static", StaticFiles(directory=Path(pages.__file__).parent / "static"))
@@ -86,7 +88,7 @@ def create_app(engine: Engine, provider: DraftProvider | None = None) -> FastAPI
     def ready() -> JSONResponse:
         try:
             with engine.connect() as connection:
-                connection.execute(text("SELECT 1 FROM packets LIMIT 1"))
+                connection.execute(text("SELECT 1 FROM packets, queue_items LIMIT 1"))
         except SQLAlchemyError:
             return JSONResponse({"status": "unavailable"}, 503)
         return JSONResponse({"status": "ok"})

@@ -23,6 +23,7 @@ This takes about a minute. It uses a temporary database, so your practice packet
 | [rubric.md](rubric.md) | Questions for a person who reviews packets |
 | [reports/m4-first-run.md](reports/m4-first-run.md) | The first scorecard, before any correction |
 | [reports/m4-second-run.md](reports/m4-second-run.md) | The scorecard after the corrections |
+| [reports/m6-run.md](reports/m6-run.md) | The scorecard after the simulated follow-up was added |
 | [reports/release-recommendation.md](reports/release-recommendation.md) | What the results allow us to do next |
 
 ## Rules for a fair result

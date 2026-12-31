@@ -68,6 +68,16 @@ def _submit(client: TestClient, request_id: str = "REQ-104") -> dict[str, Any]:
     return sent
 
 
+def _propose(client: TestClient) -> tuple[dict[str, Any], str]:
+    url = f"{API}/requests/REQ-103/follow-ups"
+    gaps = client.get(url, headers=_as("nina")).json()["gaps"]
+    gap = next(g["gap_id"] for g in gaps if g["item"] == "Service confirmation")
+    response = client.post(url, json={"gap_id": gap}, headers=_as("nina"))
+    assert response.status_code == 201
+    body: dict[str, Any] = response.json()
+    return body, gap
+
+
 def _error(response: Response, status: int, code: str) -> dict[str, Any]:
     body: dict[str, Any] = response.json()
     assert (response.status_code, body["code"]) == (status, code)
@@ -128,6 +138,8 @@ def test_times_are_in_utc_near_midnight(client: TestClient, stocked: Engine) -> 
 def test_every_protected_route_hides_another_teams_work(client: TestClient) -> None:
     sent = _submit(client)
     packet = f"{API}/packets/{sent['packet_id']}"
+    asked, gap = _propose(client)
+    follow_up = f"{API}/follow-ups/{asked['follow_up_id']}"
     calls: list[tuple[str, str, Any]] = [
         ("GET", f"{API}/requests/REQ-104", None),
         ("POST", f"{API}/requests/REQ-104/drafts", {}),
@@ -139,10 +151,17 @@ def test_every_protected_route_hides_another_teams_work(client: TestClient) -> N
         ("POST", f"{packet}/reviews", {"revision": 1, "outcome": "REVIEWED"}),
         ("GET", f"{packet}/export", None),
         ("GET", f"{API}/sources/REC-402/excerpts/p2?version=1&request_id=REQ-104", None),
+        ("GET", f"{API}/requests/REQ-103/follow-ups", None),
+        ("POST", f"{API}/requests/REQ-103/follow-ups", {"gap_id": gap}),
+        ("GET", follow_up, None),
+        ("PATCH", follow_up, {"expected_change": 1, "body": "x"}),
+        ("POST", f"{follow_up}/approve", {"version": 1, "digest": "x"}),
+        ("POST", f"{follow_up}/enqueue", {"version": 1}),
+        ("POST", f"{follow_up}/cancel", {"expected_change": 1}),
     ]
     paths = client.get(f"{API}/openapi.json").json()["paths"]
     operations = sum(len(p) for name, p in paths.items() if name.startswith(API))
-    assert operations == len(calls) + 1  # the list route is checked below
+    assert operations == len(calls) + 2  # the two lists are checked below
     for user in ("analyst-b", "operator", "nobody"):
         for method, url, body in calls:
             answer = _error(
@@ -154,6 +173,13 @@ def test_every_protected_route_hides_another_teams_work(client: TestClient) -> N
         _error(no_user, 401, "NO_PRACTICE_USER")
     listed = client.get(f"{API}/requests", headers=_as("analyst-b")).json()
     assert [i["request_id"] for i in listed["items"]] == ["REQ-201"]
+    version = client.get(follow_up, headers=_as("nina")).json()
+    approval = {"version": 1, "digest": version["digest"]}
+    client.post(f"{follow_up}/approve", json=approval, headers=_as("nina"))
+    client.post(f"{follow_up}/enqueue", json={"version": 1}, headers=_as("nina"))
+    for user, count in (("nina", 1), ("reviewer-a", 1), ("analyst-b", 0)):
+        assert len(client.get(f"{API}/queue", headers=_as(user)).json()["items"]) == count
+    _error(client.get(f"{API}/queue", headers=_as("operator")), 404, "NOT_FOUND")
 
 
 def test_api_errors_have_different_codes(client: TestClient) -> None:
@@ -389,6 +415,57 @@ def test_leaving_out_a_record_in_the_pages(client: TestClient) -> None:
     form = dict(re.findall(r'type="hidden" name="(\w+)" value="([^"]*)"', again[0]))
     page = client.post(f"{packet}/records", data={**form, "use": "yes"})
     assert "Complete: all required evidence is present" in page.text
+
+
+def test_follow_up_journey_in_the_pages(client: TestClient, stocked: Engine) -> None:
+    _choose(client, "nina")
+    assert "/requests/REQ-103/follow-ups" in client.get("/requests/REQ-103").text
+    start = "/requests/REQ-103/follow-ups"
+    page = client.post(start, data=_form(client.get(start), start))
+    item = page.url.path
+    assert "Waiting for approval" in page.text
+    assert "Record the simulated follow-up" not in page.text
+
+    page = client.post(f"{item}/approve", data=_form(page, f"{item}/approve"))
+    assert "no message is sent" in page.text
+    record = _form(page, f"{item}/record")
+    # Changing one word removes the approval, and the old button no longer works.
+    form = {**_form(page, f"{item}/text"), "body": "Which date is correct? <b>Please</b> say."}
+    page = client.post(f"{item}/text", data=form)
+    assert "This version has not been approved" in page.text
+    assert "&lt;b&gt;Please" in page.text
+    refused = client.post(f"{item}/record", data=record)
+    assert (refused.status_code, "has not been approved" in refused.text) == (409, True)
+    assert "Nothing has been recorded." in client.get("/queue").text
+
+    stale = client.post(f"{item}/text", data={**form, "body": "My other wording"})
+    assert stale.status_code == 409
+    assert ">My other wording</textarea>" in stale.text
+
+    page = client.post(f"{item}/approve", data=_form(stale, f"{item}/approve"))
+    record = _form(page, f"{item}/record")
+    page = client.post(f"{item}/record", data=record)
+    assert client.post(f"{item}/record", data=record).status_code == 200  # a second click
+    assert "Recorded in the simulated queue" in page.text
+    assert "Simulated — nothing sent" in page.text
+    queue = client.get("/queue").text
+    assert queue.count(f'href="{item}"') == 1
+    assert "Simulated — nothing sent" in queue
+
+    _choose(client, "analyst-a")
+    page = client.get(start)
+    assert "Someone has already started a follow-up" in page.text
+    _choose(client, "reviewer-a")
+    assert "<form" not in client.get(item).text
+    assert "<form" not in client.get(start).text
+
+    _choose(client, "nina")
+    page = client.post(f"{item}/cancel", data=_form(client.get(item), f"{item}/cancel"))
+    assert "Cancelled" in page.text
+    assert "Nothing has been recorded." in client.get("/queue").text
+    packet = _draft(client, "REQ-103")
+    history = client.get(f"/packets/{packet['packet_id']}/history").text
+    assert "Follow-up recorded (nothing sent)" in history
 
 
 def test_changed_evidence_is_shown_before_submission(

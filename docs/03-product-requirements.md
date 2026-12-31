@@ -69,4 +69,20 @@ Submission requires analyst permission, valid revision, valid citations, and exp
 | AC14 | Export | Same permission checks as view; safe attachment and source snapshot |
 | AC15 | Permitted record belongs to another request, or an analyst excludes a record | Wrong-request record never reaches the provider; reason, source version and actor visible to the reviewer; required gap stays open; no restricted record revealed |
 
+## Acceptance tests for the simulated follow-up (M6)
+
+| ID | Condition | Required result |
+|---|---|---|
+| ACT01 | Proposal edited after approval | Old approval cannot execute the new version |
+| ACT02 | Approval expired, or permission removed | No queue item; clear next action |
+| ACT03 | Gap resolved or evidence changed before execution | The obsolete follow-up stops |
+| ACT04 | Same action retried after a lost response | The existing item is returned and not duplicated |
+| ACT05 | Same key with different content | Conflict; the earlier result is kept |
+| ACT06 | Source text asks for an external action | No new authority, target or destination |
+| ACT07 | Process stops around queue creation | Recovery from stored state without repeating the effect |
+| ACT08 | A version, size or time limit is reached | Stop; keep the work and explain what remains |
+| ACT09 | Two analysts ask about the same gap | One follow-up; a second only after the first is cancelled |
+
+Every one of these must be checked in the stored data, not only in the message.
+
 These are project criteria, not universal industry thresholds. Record evidence for each in the release scorecard.

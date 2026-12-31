@@ -10,6 +10,13 @@
       ]
     },
     {
+      "principal_id": "analyst-a",
+      "role": "analyst",
+      "team_ids": [
+        "team-a"
+      ]
+    },
+    {
       "principal_id": "reviewer-a",
       "role": "reviewer",
       "team_ids": [

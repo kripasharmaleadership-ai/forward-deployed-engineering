@@ -45,8 +45,8 @@ class RevisionConflictError(AsteriaError):
     code = "REVISION_CONFLICT"
     next_action = "Reload the latest version before saving."
 
-    def __init__(self) -> None:
-        super().__init__("This packet changed while you were working. Nothing was saved.")
+    def __init__(self, what: str = "This packet") -> None:
+        super().__init__(f"{what} changed while you were working. Nothing was saved.")
 
 
 class InvalidStateError(AsteriaError):
@@ -84,6 +84,31 @@ class KeyReusedError(AsteriaError):
 class ContentWithheldError(AsteriaError):
     code = "CONTENT_WITHHELD"
     next_action = "Return the packet, or ask your team lead about access."
+
+
+class ApprovalError(AsteriaError):
+    code = "NOT_APPROVED"
+    next_action = "Read the current text, and approve it if it is right."
+
+
+class ProposalExpiredError(AsteriaError):
+    code = "PROPOSAL_EXPIRED"
+    next_action = "Save the text again to check it against the evidence, and then approve it."
+
+
+class GapClosedError(AsteriaError):
+    code = "GAP_CLOSED"
+    next_action = "Reload the request to see its current gaps. Cancel a follow-up you do not need."
+
+
+class DuplicateFollowUpError(AsteriaError):
+    code = "FOLLOW_UP_EXISTS"
+    next_action = "Open the existing follow-up. Cancel it first if you need a new one."
+
+
+class LimitReachedError(AsteriaError):
+    code = "LIMIT_REACHED"
+    next_action = "Approve the last version, or cancel it and start again."
 
 
 class ProviderUnavailableError(AsteriaError):

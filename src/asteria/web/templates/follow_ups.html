@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}{{ page.request_id }} follow-ups{% endblock %}
+{% block content %}
+<h1>{{ page.request_id }}: follow-ups</h1>
+<p class="notice"><strong>{{ simulated }}.</strong> A follow-up is only recorded in a list on this computer. Nobody receives a message.</p>
+<section>
+  <h2>Open gaps</h2>
+  <ul>
+  {% for gap in page.gaps %}
+    <li><strong>{{ gap.kind|words }}: {{ gap["item"] }}</strong><br>Who can help: {{ gap.owner }}
+      {% if gap.outstanding %}
+      <br>Someone has already started a follow-up. <a href="/follow-ups/{{ gap.outstanding }}">Open the follow-up for {{ gap["item"]|lower }}</a>
+      {% elif not gap.can_propose %}
+      <br>We could not check for this record, so do not ask yet.
+      {% elif not reviewer %}
+      <form method="post" action="/requests/{{ page.request_id }}/follow-ups">
+        <input type="hidden" name="key" value="{{ new_key() }}"><input type="hidden" name="gap_id" value="{{ gap.gap_id }}">
+        <button>Prepare a follow-up for {{ gap["item"]|lower }}</button>
+      </form>
+      {% endif %}
+    </li>
+  {% else %}<li>There are no gaps, so there is nothing to ask for.</li>{% endfor %}
+  </ul>
+</section>
+<section>
+  <h2>All follow-ups for this request</h2>
+  <ul>
+  {% for item in page.follow_ups %}
+    <li><a href="/follow-ups/{{ item.follow_up_id }}">{{ item.gap_item }}, version {{ item.version }}</a>: {{ states[item.state] }}. Started by {{ item.created_by }}.</li>
+  {% else %}<li>None yet</li>{% endfor %}
+  </ul>
+</section>
+<p class="row"><a href="/requests/{{ page.request_id }}">Request</a> <a href="/queue">Follow-up queue</a></p>
+{% endblock %}

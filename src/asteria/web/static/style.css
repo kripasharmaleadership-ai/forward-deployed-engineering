@@ -29,6 +29,7 @@ cite, .small { color:var(--muted); font-size:14px; font-style:normal; }
 table { border-collapse:collapse; width:100%; background:#fff; }
 caption { text-align:left; color:var(--muted); padding-bottom:8px; }
 th, td { text-align:left; padding:8px 12px; border-bottom:1px solid var(--line); vertical-align:top; }
+tbody th { white-space:nowrap; }
 a { color:var(--blue); }
 button, .button { font:inherit; display:inline-block; padding:7px 14px; border:1px solid var(--blue); border-radius:6px; background:#fff; color:var(--blue); cursor:pointer; text-decoration:none; }
 button.main, .button { background:var(--blue); color:#fff; }

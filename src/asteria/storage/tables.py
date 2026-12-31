@@ -11,9 +11,11 @@ from sqlalchemy import (
     ForeignKey,
     ForeignKeyConstraint,
     Identity,
+    Index,
     MetaData,
     Text,
     UniqueConstraint,
+    text,
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
@@ -255,3 +257,92 @@ class AuditEventRow(Base):
     result: Mapped[str]
     trace_id: Mapped[str]
     created_at: Mapped[datetime]
+
+
+class FollowUpRow(Base):
+    """One question about one gap. Its wording is in the versions."""
+
+    __tablename__ = "follow_ups"
+    __table_args__ = (
+        CheckConstraint("state IN ('PROPOSED', 'APPROVED', 'ENQUEUED', 'CANCELLED')", "state"),
+        CheckConstraint(
+            "target IN ('Source owner', 'Request-system owner', 'Policy owner')", "target"
+        ),
+    )
+
+    follow_up_id: Mapped[str] = mapped_column(primary_key=True)
+    request_id: Mapped[str] = mapped_column(ForeignKey("requests.request_id"))
+    gap_item: Mapped[str]
+    target: Mapped[str]
+    state: Mapped[str]
+    version: Mapped[int]
+    change: Mapped[int]
+    created_by: Mapped[str]
+    created_at: Mapped[datetime]
+
+
+class FollowUpVersionRow(Base):
+    """The exact wording and evidence at one moment. A database trigger refuses any change."""
+
+    __tablename__ = "follow_up_versions"
+
+    follow_up_id: Mapped[str] = mapped_column(
+        ForeignKey("follow_ups.follow_up_id"), primary_key=True
+    )
+    version: Mapped[int] = mapped_column(primary_key=True)
+    gap_id: Mapped[str]
+    body: Mapped[str]
+    evidence: Mapped[str]
+    digest: Mapped[str]
+    created_by: Mapped[str]
+    created_at: Mapped[datetime]
+    expires_at: Mapped[datetime]
+
+
+class FollowUpApprovalRow(Base):
+    """A person approved one version. A new version needs a new approval."""
+
+    __tablename__ = "follow_up_approvals"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["follow_up_id", "version"],
+            ["follow_up_versions.follow_up_id", "follow_up_versions.version"],
+        ),
+    )
+
+    follow_up_id: Mapped[str] = mapped_column(primary_key=True)
+    version: Mapped[int] = mapped_column(primary_key=True)
+    digest: Mapped[str]
+    approved_by: Mapped[str]
+    approved_at: Mapped[datetime]
+
+
+class QueueItemRow(Base):
+    """A simulated follow-up. The database refuses an item without a matching approval."""
+
+    __tablename__ = "queue_items"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["follow_up_id", "version"],
+            ["follow_up_approvals.follow_up_id", "follow_up_approvals.version"],
+        ),
+        UniqueConstraint("follow_up_id"),
+        CheckConstraint("(cancelled_by IS NULL) = (cancelled_at IS NULL)", "cancelled"),
+        Index(
+            "one_open_item_per_gap",
+            "request_id",
+            "gap_item",
+            unique=True,
+            postgresql_where=text("cancelled_at IS NULL"),
+        ),
+    )
+
+    queue_item_id: Mapped[str] = mapped_column(primary_key=True)
+    follow_up_id: Mapped[str]
+    version: Mapped[int]
+    request_id: Mapped[str]
+    gap_item: Mapped[str]
+    recorded_by: Mapped[str]
+    recorded_at: Mapped[datetime]
+    cancelled_by: Mapped[str | None]
+    cancelled_at: Mapped[datetime | None]

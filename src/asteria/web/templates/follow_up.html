@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% set waiting = item.state in ("PROPOSED", "APPROVED", "EXPIRED") %}
+{% set current = item.gap_still_open and not item.evidence_changed %}
+{% block title %}{{ item.request_id }} follow-up{% endblock %}
+{% block content %}
+<h1>{{ item.request_id }}: follow-up for {{ item.gap_item|lower }}</h1>
+<section class="status" role="status">
+  <p><strong>{{ states[item.state] }}</strong></p>
+  <p><strong>{{ simulated }}</strong></p>
+</section>
+{% if waiting and not item.gap_still_open %}
+<section class="gap"><h2>This gap is closed</h2><p>The follow-up is not needed now. You can cancel it.</p></section>
+{% elif waiting and item.evidence_changed %}
+<section class="gap"><h2>The evidence changed after this text was written</h2><p>Read the request again. Then save the text to make a new version, or cancel the follow-up.</p></section>
+{% elif item.state == "ENQUEUED" and not item.gap_still_open %}
+<section class="gap"><h2>This gap is closed</h2><p>You can cancel this follow-up to take it out of the queue.</p></section>
+{% endif %}
+<section>
+  <h2>What this follow-up contains</h2>
+  <dl>
+    <dt>Request</dt><dd>{{ item.request_id }}</dd>
+    <dt>For</dt><dd>{{ item.target }}. This comes from the gap and cannot be changed here.</dd>
+    <dt>Text, version {{ item.version }}</dt><dd class="note">{{ item.body }}</dd>
+    <dt>Written by</dt><dd>{{ item.updated_by }}</dd>
+    <dt>Valid until</dt><dd>{{ item.expires_at|moment }}</dd>
+    <dt>Approved</dt><dd>{% if item.approved_by %}Version {{ item.version }}, by {{ item.approved_by }}, {{ item.approved_at|moment }}{% else %}This version has not been approved{% endif %}</dd>
+    {% if item.recorded_at %}<dt>Recorded</dt><dd>By {{ item.recorded_by }}, {{ item.recorded_at|moment }}</dd>{% endif %}
+  </dl>
+</section>
+{% if not reviewer and item.state != "CANCELLED" %}
+{% if item.state == "PROPOSED" and current %}
+<section>
+  <h2>Approve this text</h2>
+  <p>You approve version {{ item.version }} exactly as it is shown above. If anyone changes it, it needs a new approval.</p>
+  <form method="post" action="/follow-ups/{{ item.follow_up_id }}/approve">
+    <input type="hidden" name="key" value="{{ new_key() }}"><input type="hidden" name="version" value="{{ item.version }}"><input type="hidden" name="digest" value="{{ item.digest }}">
+    <button class="main">Approve version {{ item.version }}</button>
+  </form>
+</section>
+{% elif item.state == "APPROVED" and current %}
+<section>
+  <h2>Record it in the simulated queue</h2>
+  <p><strong>What will happen:</strong> one item is added to a list on this computer.<br><strong>What will not happen:</strong> no message is sent, the gap stays open, and the packet does not change.</p>
+  <form method="post" action="/follow-ups/{{ item.follow_up_id }}/record">
+    <input type="hidden" name="key" value="{{ new_key() }}"><input type="hidden" name="version" value="{{ item.version }}">
+    <button class="main">Record the simulated follow-up</button>
+  </form>
+</section>
+{% endif %}
+{% if waiting and item.gap_still_open %}
+<section>
+  <h2>Change the text</h2>
+  <p>Saving makes a new version{% if item.state == "APPROVED" %} and <strong>removes the approval</strong>{% endif %}. It is then valid for 24 hours.</p>
+  <form method="post" action="/follow-ups/{{ item.follow_up_id }}/text">
+    <input type="hidden" name="expected_change" value="{{ item.change }}">
+    <label for="body">What do you want to ask? Include only what the {{ item.target|lower }} needs to know.</label>
+    <textarea id="body" name="body" rows="4" maxlength="600">{{ item.body if typed is none else typed }}</textarea>
+    <button>Save a new version</button>
+  </form>
+</section>
+{% endif %}
+<section>
+  <h2>Cancel</h2>
+  <form method="post" action="/follow-ups/{{ item.follow_up_id }}/cancel">
+    <input type="hidden" name="key" value="{{ new_key() }}"><input type="hidden" name="expected_change" value="{{ item.change }}">
+    <button>Cancel this follow-up</button>
+  </form>
+</section>
+{% endif %}
+<p class="row"><a href="/requests/{{ item.request_id }}">Request</a> <a href="/requests/{{ item.request_id }}/follow-ups">Follow-ups for this request</a> <a href="/queue">Follow-up queue</a></p>
+{% endblock %}

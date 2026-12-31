@@ -49,5 +49,6 @@
   <ul>
   {% for gap in report.gaps %}<li><strong>{{ gap.kind|words }}: {{ gap.item }}</strong><br>Who can help: {{ gap.owner }}<br>Next: {{ gap.next_action }}</li>{% else %}<li>All required evidence is present.</li>{% endfor %}
   </ul>
+  {% if report.gaps %}<p><a href="/requests/{{ report.request.request_id }}/follow-ups">Follow-ups for these gaps</a></p>{% endif %}
 </section>
 {% endblock %}

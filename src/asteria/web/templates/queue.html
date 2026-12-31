@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Follow-up queue{% endblock %}
+{% block content %}
+<h1>Follow-up queue</h1>
+<p class="notice"><strong>{{ simulated }}.</strong> These items were approved and recorded on this computer. Nobody received them, and nobody has answered them.</p>
+<div class="scroll"><table>
+  <caption>Recorded follow-ups for your team, oldest first</caption>
+  <thead><tr><th scope="col">Request</th><th scope="col">Gap</th><th scope="col">For</th><th scope="col">Text</th><th scope="col">Recorded</th><th scope="col">Gap now</th></tr></thead>
+  <tbody>
+  {% for item in queue["items"] %}
+  <tr><th scope="row"><a href="/follow-ups/{{ item.follow_up_id }}">{{ item.request_id }}</a></th><td>{{ item.gap_item }}</td><td>{{ item.target }}</td><td class="note">{{ item.body }}</td><td>{{ item.recorded_by }}, {{ item.recorded_at|moment }}</td><td>{{ "Still open" if item.gap_still_open else "Closed. Cancel this item" }}</td></tr>
+  {% else %}<tr><td colspan="6">Nothing has been recorded.</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

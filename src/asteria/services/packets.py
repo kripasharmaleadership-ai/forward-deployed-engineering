@@ -6,7 +6,7 @@ Every change locks the request row first, so two changes to one packet cannot ru
 import uuid
 from collections.abc import Callable, Collection
 from dataclasses import dataclass, replace
-from datetime import UTC, datetime
+from datetime import datetime
 from typing import Any, Literal
 
 from pydantic import BaseModel
@@ -25,35 +25,31 @@ from asteria.domain.packet import (
     Lifecycle,
     PacketGap,
     Snapshot,
-    digest,
     take_snapshot,
 )
 from asteria.errors import (
     AsteriaError,
     ContentWithheldError,
     EvidenceChangedError,
-    ForbiddenActionError,
     GapsNotAcknowledgedError,
     InputError,
     InvalidStateError,
-    KeyReusedError,
     NotEvidenceError,
     NotFoundError,
     OutputValidationError,
     RevisionConflictError,
     SourceNotCheckedError,
 )
+from asteria.services.actions import audit, clean_text, now, remember, repeated, require
 from asteria.services.evidence import Access, EvidenceService
 from asteria.storage.tables import (
     AuditEventRow,
     GenerationAttemptRow,
-    IdempotencyRow,
     PacketRevisionRow,
     PacketRow,
     RequestRow,
     ReviewRow,
 )
-from asteria.trace import trace_id
 
 MAX_TEXT = 2000
 WITHHELD = "The details are no longer available to you."
@@ -251,7 +247,9 @@ class PacketService:
                         created_at=e.created_at,
                     )
                     for e in events
-                    if access.role is Role.ANALYST or e.revision in seen
+                    if access.role is Role.ANALYST
+                    or e.revision in seen
+                    or e.event_type.startswith("FOLLOW_UP")
                 ],
             )
 
@@ -273,7 +271,7 @@ class PacketService:
         view = self.packet(principal_id, packet_id, revision)
         with Session(self._engine) as session, session.begin():
             access, _ = self._open(session, principal_id, packet_id)
-            _audit(session, access, "EXPORTED", view.revision)
+            audit(session, access, "EXPORTED", view.revision)
         return view
 
     # Changing
@@ -297,8 +295,8 @@ class PacketService:
         }
         with Session(self._engine) as session, session.begin():
             access = self._evidence.authorise(session, principal_id, request_id, lock=True)
-            _require(access, Role.ANALYST)
-            if done := _repeated(session, access, "draft", request_id, key, payload):
+            require(access, Role.ANALYST)
+            if done := repeated(session, access, "draft", request_id, key, payload, Outcome):
                 return done
             packet, current = _for_drafting(session, request_id, expected_change)
             snapshot = self._snapshot(session, access, current, leave_out)
@@ -310,7 +308,7 @@ class PacketService:
                 config_version=self._provider.config_version,
                 status="PENDING",
                 failure_code=None,
-                started_at=_now(),
+                started_at=now(),
                 finished_at=None,
             )
             session.add(attempt)
@@ -321,8 +319,8 @@ class PacketService:
             claims = check_draft(self._provider.generate(context_for(snapshot)), snapshot)
             with Session(self._engine) as session, session.begin():
                 access = self._evidence.authorise(session, principal_id, request_id, lock=True)
-                _require(access, Role.ANALYST)
-                done = _repeated(session, access, "draft", request_id, key, payload)
+                require(access, Role.ANALYST)
+                done = repeated(session, access, "draft", request_id, key, payload, Outcome)
                 if done:
                     _finish(session, attempt_id, "REPEATED_REQUEST")
                     return done
@@ -330,8 +328,8 @@ class PacketService:
                 outcome = self._save_draft(session, access, packet, current, snapshot, claims)
                 outcome.attempt_id = attempt_id
                 _finish(session, attempt_id, None)
-                _audit(session, access, "DRAFT_PREPARED", outcome.revision)
-                _remember(session, access, "draft", request_id, key, payload, outcome)
+                audit(session, access, "DRAFT_PREPARED", outcome.revision)
+                remember(session, access, "draft", request_id, key, payload, outcome)
                 return outcome
         except Exception as error:
             code = error.code if isinstance(error, AsteriaError) else "INTERNAL"
@@ -340,22 +338,22 @@ class PacketService:
             with Session(self._engine) as session, session.begin():
                 _finish(session, attempt_id, code)
                 access = replace(access, request=session.get_one(RequestRow, request_id))
-                _audit(session, access, "DRAFT_PREPARED", None, result="FAILED")
+                audit(session, access, "DRAFT_PREPARED", None, result="FAILED")
             raise
 
     def save_note(
         self, principal_id: str, packet_id: str, *, expected_change: int, note: str
     ) -> Outcome:
         """Save the analyst's own words. They stay separate from the source-backed statements."""
-        text = _text(note, "note")
+        text = clean_text(note, "note", MAX_TEXT)
         with Session(self._engine) as session, session.begin():
             access, packet = self._open(session, principal_id, packet_id, lock=True)
-            _require(access, Role.ANALYST)
+            require(access, Role.ANALYST)
             row = _draft_row(session, packet, expected_change)
             row.analyst_note = text
             row.note_by = principal_id if text else None
             packet.change += 1
-            _audit(session, access, "NOTE_SAVED", row.revision)
+            audit(session, access, "NOTE_SAVED", row.revision)
             return _outcome(packet, row)
 
     def submit(
@@ -392,9 +390,9 @@ class PacketService:
             row.lifecycle = Lifecycle.SUBMITTED
             row.acknowledged_gaps = [g.gap_id for g in saved.gaps]
             row.submitted_by = principal_id
-            row.submitted_at = _now()
+            row.submitted_at = now()
             packet.change += 1
-            _audit(session, access, "SUBMITTED", row.revision)
+            audit(session, access, "SUBMITTED", row.revision)
             return _outcome(packet, row)
 
         return self._once(principal_id, packet_id, Role.ANALYST, "submit", key, payload, act)
@@ -410,7 +408,7 @@ class PacketService:
         reason: str = "",
     ) -> Outcome:
         """Finish checking one exact revision. This never approves a claim or closes a request."""
-        text = _text(reason, "reason")
+        text = clean_text(reason, "reason", MAX_TEXT)
         payload = {"revision": revision, "outcome": outcome, "reason": text}
 
         def act(session: Session, access: Access, packet: PacketRow) -> Outcome:
@@ -429,12 +427,12 @@ class PacketService:
                     reviewer_id=principal_id,
                     outcome=outcome,
                     reason=text,
-                    created_at=_now(),
+                    created_at=now(),
                 )
             )
             row.lifecycle = Lifecycle(outcome)
             packet.change += 1
-            _audit(session, access, outcome, revision)
+            audit(session, access, outcome, revision)
             return _outcome(packet, row)
 
         return self._once(principal_id, packet_id, Role.REVIEWER, "review", key, payload, act)
@@ -445,12 +443,22 @@ class PacketService:
             closed = session.scalars(
                 update(GenerationAttemptRow)
                 .where(GenerationAttemptRow.status == "PENDING")
-                .values(status="FAILED", failure_code="INTERRUPTED", finished_at=_now())
+                .values(status="FAILED", failure_code="INTERRUPTED", finished_at=now())
                 .returning(GenerationAttemptRow.attempt_id)
             )
             return len(closed.all())
 
     # Shared steps
+
+    def evidence_now(self, session: Session, access: Access) -> Snapshot:
+        """Today's evidence, without the records that the analyst left out by hand."""
+        packet = _packet(session, access.request.request_id)
+        current = (
+            session.get_one(PacketRevisionRow, (packet.packet_id, packet.revision))
+            if packet
+            else None
+        )
+        return self._snapshot(session, access, current, None)
 
     def _once(
         self,
@@ -465,11 +473,11 @@ class PacketService:
         """Do an action and remember its key in one transaction, so neither is saved alone."""
         with Session(self._engine) as session, session.begin():
             access, packet = self._open(session, principal_id, packet_id, lock=True)
-            _require(access, role)
-            if done := _repeated(session, access, action, packet_id, key, payload):
+            require(access, role)
+            if done := repeated(session, access, action, packet_id, key, payload, Outcome):
                 return done
             outcome = act(session, access, packet)
-            _remember(session, access, action, packet_id, key, payload, outcome)
+            remember(session, access, action, packet_id, key, payload, outcome)
             return outcome
 
     def _open(
@@ -495,7 +503,7 @@ class PacketService:
         leave_out: list[LeaveOut] | None,
     ) -> Snapshot:
         """Copy the evidence that the request's own team may see, whoever is asking."""
-        now = _now()
+        moment = now()
         teams = [access.request.team_id]
         kept = {}
         if current:
@@ -503,7 +511,7 @@ class PacketService:
             kept = {e.label: e for e in saved.exclusions if e.excluded_by != RULE}
         by_hand = kept if leave_out is None else {}
         for item in leave_out or []:
-            reason = _text(item.reason, "reason")
+            reason = clean_text(item.reason, "reason", MAX_TEXT)
             if not reason:
                 raise InputError("Write a reason for leaving out this record.")
             old = kept.get(item.label)
@@ -516,7 +524,7 @@ class PacketService:
                     reason_code=EXCLUDED_BY_HAND,
                     reason=reason,
                     excluded_by=access.principal_id,
-                    excluded_at=now,
+                    excluded_at=moment,
                 )
             )
         if leave_out:
@@ -534,7 +542,7 @@ class PacketService:
             source_checked=view.source_checked,
             source_checked_at=view.last_success_at,
             by_hand=by_hand,
-            now=now,
+            now=moment,
         )
 
     def _save_draft(
@@ -577,7 +585,7 @@ class PacketService:
                 note_by=current.note_by if current else None,
                 acknowledged_gaps=[],
                 created_by=access.principal_id,
-                created_at=_now(),
+                created_at=now(),
                 submitted_by=None,
                 submitted_at=None,
                 **content,
@@ -683,24 +691,6 @@ def _withhold(
     return shown, kept, True
 
 
-def _now() -> datetime:
-    return datetime.now(UTC)
-
-
-def _text(value: str, name: str) -> str:
-    text = value.replace("\r\n", "\n").strip()
-    if len(text) > MAX_TEXT:
-        raise InputError(f"The {name} is too long. The limit is {MAX_TEXT} characters.")
-    if "\x00" in text:
-        raise InputError(f"The {name} contains a character that cannot be saved.")
-    return text
-
-
-def _require(access: Access, role: Role) -> None:
-    if access.role is not role:
-        raise ForbiddenActionError(f"Only the {role.value} can do this.")
-
-
 def _packet(session: Session, request_id: str) -> PacketRow | None:
     return session.scalar(select(PacketRow).where(PacketRow.request_id == request_id))
 
@@ -767,63 +757,4 @@ def _finish(session: Session, attempt_id: str, failure_code: str | None) -> None
     attempt = session.get_one(GenerationAttemptRow, attempt_id)
     attempt.status = "FAILED" if failure_code else "SUCCEEDED"
     attempt.failure_code = failure_code
-    attempt.finished_at = _now()
-
-
-def _audit(
-    session: Session,
-    access: Access,
-    event_type: str,
-    revision: int | None,
-    result: str = "SUCCEEDED",
-) -> None:
-    session.add(
-        AuditEventRow(
-            request_id=access.request.request_id,
-            team_id=access.request.team_id,
-            actor_id=access.principal_id,
-            event_type=event_type,
-            revision=revision,
-            result=result,
-            trace_id=trace_id(),
-            created_at=_now(),
-        )
-    )
-
-
-def _repeated(
-    session: Session,
-    access: Access,
-    action: str,
-    resource: str,
-    key: str,
-    payload: dict[str, Any],
-) -> Outcome | None:
-    row = session.get(IdempotencyRow, (access.principal_id, action, resource, key))
-    if row is None:
-        return None
-    if row.payload_hash != digest(payload):
-        raise KeyReusedError("This action key was already used for something different.")
-    return Outcome.model_validate(row.outcome)
-
-
-def _remember(
-    session: Session,
-    access: Access,
-    action: str,
-    resource: str,
-    key: str,
-    payload: dict[str, Any],
-    outcome: Outcome,
-) -> None:
-    session.add(
-        IdempotencyRow(
-            principal_id=access.principal_id,
-            action=action,
-            resource=resource,
-            key=key,
-            payload_hash=digest(payload),
-            outcome=outcome.model_dump(mode="json"),
-            created_at=_now(),
-        )
-    )
+    attempt.finished_at = now()

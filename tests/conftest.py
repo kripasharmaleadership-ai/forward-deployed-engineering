@@ -15,6 +15,7 @@ from asteria.adapters.synthetic import SOURCE_NAME, build_source
 from asteria.config import Settings
 from asteria.errors import ConfigurationError
 from asteria.services.evidence import EvidenceService
+from asteria.services.follow_ups import FollowUpService
 from asteria.services.packets import PacketService
 from asteria.services.seed import seed
 from asteria.services.sync import sync
@@ -75,3 +76,10 @@ def stocked(db: Engine, settings: Settings) -> Engine:
 @pytest.fixture
 def packets(stocked: Engine, evidence: EvidenceService) -> PacketService:
     return PacketService(stocked, evidence, MockProvider())
+
+
+@pytest.fixture
+def follow_ups(
+    stocked: Engine, evidence: EvidenceService, packets: PacketService
+) -> FollowUpService:
+    return FollowUpService(stocked, evidence, packets)

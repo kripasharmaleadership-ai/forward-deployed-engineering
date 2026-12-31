@@ -8,6 +8,7 @@ from pydantic import BaseModel
 
 from asteria import errors
 from asteria.services.evidence import EvidenceService
+from asteria.services.follow_ups import FollowUpService
 from asteria.services.packets import PacketService
 from asteria.trace import trace_id
 
@@ -23,6 +24,11 @@ STATUS = {
     errors.InvalidStateError: 409,
     errors.EvidenceChangedError: 409,
     errors.KeyReusedError: 409,
+    errors.ApprovalError: 409,
+    errors.ProposalExpiredError: 409,
+    errors.GapClosedError: 409,
+    errors.DuplicateFollowUpError: 409,
+    errors.LimitReachedError: 409,
     errors.SourceNotCheckedError: 503,
     errors.ProviderUnavailableError: 503,
     errors.OutputValidationError: 502,
@@ -74,9 +80,15 @@ def evidence_service(request: Request) -> EvidenceService:
     return service
 
 
+def follow_up_service(request: Request) -> FollowUpService:
+    service: FollowUpService = request.app.state.follow_ups
+    return service
+
+
 User = Annotated[str, Depends(practice_user)]
 Packets = Annotated[PacketService, Depends(packet_service)]
 Evidence = Annotated[EvidenceService, Depends(evidence_service)]
+FollowUps = Annotated[FollowUpService, Depends(follow_up_service)]
 
 
 def export_name(request_id: str, revision: int, kind: str) -> str:

@@ -6,7 +6,8 @@ from typing import Annotated, Any, Literal
 from fastapi import APIRouter, Header, Query, Response
 from pydantic import BaseModel, ConfigDict, Field
 
-from asteria.api.common import ErrorBody, Evidence, Packets, User, export_name
+from asteria.api.common import ErrorBody, Evidence, FollowUps, Packets, User, export_name
+from asteria.services.follow_ups import FollowUpOutcome, FollowUpPage, FollowUpView, Queue
 from asteria.services.packets import (
     AttemptView,
     HistoryView,
@@ -64,6 +65,28 @@ class ReviewBody(Body):
     revision: Annotated[int, Field(ge=1)]
     outcome: Literal["REVIEWED", "RETURNED"]
     reason: Text = ""
+
+
+class ProposeBody(Body):
+    gap_id: Id
+
+
+class WordingBody(Body):
+    expected_change: int
+    body: Text
+
+
+class ApproveBody(Body):
+    version: Annotated[int, Field(ge=1)]
+    digest: Id
+
+
+class EnqueueBody(Body):
+    version: Annotated[int, Field(ge=1)]
+
+
+class CancelBody(Body):
+    expected_change: int
 
 
 class UsedRecord(BaseModel):
@@ -250,3 +273,57 @@ def get_excerpt(
     """One exact passage, if it is evidence for this request today."""
     view = evidence.passage(user, request_id, document_id, version, passage_id)
     return Excerpt(**vars(view))
+
+
+# Follow-ups. No route here, or anywhere else, sends a message.
+
+
+@router.get("/queue")
+def get_queue(user: User, follow_ups: FollowUps) -> Queue:
+    return follow_ups.queue(user)
+
+
+@router.get("/requests/{request_id}/follow-ups")
+def list_follow_ups(request_id: str, user: User, follow_ups: FollowUps) -> FollowUpPage:
+    return follow_ups.for_request(user, request_id)
+
+
+@router.post("/requests/{request_id}/follow-ups", status_code=201)
+def propose_follow_up(
+    request_id: str, body: ProposeBody, key: Key, user: User, follow_ups: FollowUps
+) -> FollowUpOutcome:
+    return follow_ups.propose(user, request_id, key=key, gap_id=body.gap_id)
+
+
+@router.get("/follow-ups/{follow_up_id}")
+def get_follow_up(follow_up_id: str, user: User, follow_ups: FollowUps) -> FollowUpView:
+    return follow_ups.one(user, follow_up_id)
+
+
+@router.patch("/follow-ups/{follow_up_id}")
+def edit_follow_up(
+    follow_up_id: str, body: WordingBody, user: User, follow_ups: FollowUps
+) -> FollowUpOutcome:
+    return follow_ups.edit(user, follow_up_id, expected_change=body.expected_change, body=body.body)
+
+
+@router.post("/follow-ups/{follow_up_id}/approve")
+def approve_follow_up(
+    follow_up_id: str, body: ApproveBody, key: Key, user: User, follow_ups: FollowUps
+) -> FollowUpOutcome:
+    return follow_ups.approve(user, follow_up_id, key=key, version=body.version, digest=body.digest)
+
+
+@router.post("/follow-ups/{follow_up_id}/enqueue")
+def enqueue_follow_up(
+    follow_up_id: str, body: EnqueueBody, key: Key, user: User, follow_ups: FollowUps
+) -> FollowUpOutcome:
+    """Record an approved follow-up in the local queue. Nothing is sent."""
+    return follow_ups.enqueue(user, follow_up_id, key=key, version=body.version)
+
+
+@router.post("/follow-ups/{follow_up_id}/cancel")
+def cancel_follow_up(
+    follow_up_id: str, body: CancelBody, key: Key, user: User, follow_ups: FollowUps
+) -> FollowUpOutcome:
+    return follow_ups.cancel(user, follow_up_id, key=key, expected_change=body.expected_change)

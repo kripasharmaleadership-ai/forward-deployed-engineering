@@ -16,6 +16,7 @@ from jinja2 import Environment, FileSystemLoader, StrictUndefined
 from asteria.api.common import (
     USER_COOKIE,
     Evidence,
+    FollowUps,
     NoUserError,
     Packets,
     User,
@@ -25,10 +26,12 @@ from asteria.api.common import (
 from asteria.domain.models import Role
 from asteria.domain.packet import RULE
 from asteria.errors import AsteriaError
+from asteria.services.follow_ups import SIMULATED
 from asteria.services.packets import LeaveOut, PacketView
 
 USERS = {
     "nina": "Nina, analyst in team A",
+    "analyst-a": "Second analyst in team A",
     "reviewer-a": "Reviewer in team A",
     "analyst-b": "Analyst in team B",
 }
@@ -50,6 +53,18 @@ ACTIONS = {
     "RETURNED": "Returned with a reason",
     "REVIEWED": "Review finished",
     "EXPORTED": "Copy downloaded",
+    "FOLLOW_UP_PROPOSED": "Follow-up prepared",
+    "FOLLOW_UP_EDITED": "Follow-up text changed",
+    "FOLLOW_UP_APPROVED": "Follow-up approved",
+    "FOLLOW_UP_RECORDED": "Follow-up recorded (nothing sent)",
+    "FOLLOW_UP_CANCELLED": "Follow-up cancelled",
+}
+STATES = {
+    "PROPOSED": "Waiting for approval",
+    "APPROVED": "Approved, but not recorded yet",
+    "ENQUEUED": "Recorded in the simulated queue",
+    "CANCELLED": "Cancelled",
+    "EXPIRED": "Expired. Save the text again to use it",
 }
 
 
@@ -71,7 +86,9 @@ templates = Environment(
 templates.filters.update(
     day=_day, moment=_moment, words=lambda v: WORDS.get(str(v), str(v).replace("_", " ").lower())
 )
-templates.globals.update(users=USERS, actions=ACTIONS, RULE=RULE)
+templates.globals.update(
+    users=USERS, actions=ACTIONS, states=STATES, simulated=SIMULATED, RULE=RULE
+)
 
 
 def render(name: str, user: str | None, status: int = 200, **values: Any) -> HTMLResponse:
@@ -292,3 +309,142 @@ def review(
         ),
         reason,
     )
+
+
+# Follow-ups. Recording one adds a row to a local table and sends nothing.
+
+
+def _follow_ups_page(
+    user: str,
+    request_id: str,
+    follow_ups: FollowUps,
+    packets: Packets,
+    error: AsteriaError | None = None,
+) -> Response:
+    return render(
+        "follow_ups.html",
+        user,
+        status_of(error) if error else 200,
+        page=follow_ups.for_request(user, request_id),
+        reviewer=packets.role(user) is Role.REVIEWER,
+        error=error_body(error) if error else None,
+    )
+
+
+@router.get("/queue")
+def queue_page(user: User, follow_ups: FollowUps) -> Response:
+    return render("queue.html", user, queue=follow_ups.queue(user))
+
+
+@router.get("/requests/{request_id}/follow-ups")
+def follow_ups_page(
+    request_id: str, user: User, follow_ups: FollowUps, packets: Packets
+) -> Response:
+    return _follow_ups_page(user, request_id, follow_ups, packets)
+
+
+@router.post("/requests/{request_id}/follow-ups")
+def propose(
+    request_id: str,
+    user: User,
+    follow_ups: FollowUps,
+    packets: Packets,
+    key: Annotated[str, Form(min_length=8, max_length=100)],
+    gap_id: Annotated[str, Form(max_length=100)],
+) -> Response:
+    try:
+        done = follow_ups.propose(user, request_id, key=key, gap_id=gap_id)
+    except AsteriaError as error:
+        return _follow_ups_page(user, request_id, follow_ups, packets, error)
+    return RedirectResponse(f"/follow-ups/{done.follow_up_id}", 303)
+
+
+def _follow_up_page(
+    user: str,
+    follow_up_id: str,
+    follow_ups: FollowUps,
+    packets: Packets,
+    error: AsteriaError | None = None,
+    typed: str | None = None,
+) -> Response:
+    return render(
+        "follow_up.html",
+        user,
+        status_of(error) if error else 200,
+        item=follow_ups.one(user, follow_up_id),
+        reviewer=packets.role(user) is Role.REVIEWER,
+        typed=typed,
+        error=error_body(error) if error else None,
+    )
+
+
+@router.get("/follow-ups/{follow_up_id}")
+def follow_up_page(
+    follow_up_id: str, user: User, follow_ups: FollowUps, packets: Packets
+) -> Response:
+    return _follow_up_page(user, follow_up_id, follow_ups, packets)
+
+
+@router.post("/follow-ups/{follow_up_id}/text")
+def change_text(
+    follow_up_id: str,
+    user: User,
+    follow_ups: FollowUps,
+    packets: Packets,
+    expected_change: Annotated[int, Form()],
+    body: Annotated[str, Form()] = "",
+) -> Response:
+    try:
+        follow_ups.edit(user, follow_up_id, expected_change=expected_change, body=body)
+    except AsteriaError as error:
+        return _follow_up_page(user, follow_up_id, follow_ups, packets, error, body)
+    return RedirectResponse(f"/follow-ups/{follow_up_id}", 303)
+
+
+@router.post("/follow-ups/{follow_up_id}/approve")
+def approve(
+    follow_up_id: str,
+    user: User,
+    follow_ups: FollowUps,
+    packets: Packets,
+    key: Annotated[str, Form(min_length=8, max_length=100)],
+    version: Annotated[int, Form()],
+    digest: Annotated[str, Form(max_length=100)],
+) -> Response:
+    try:
+        follow_ups.approve(user, follow_up_id, key=key, version=version, digest=digest)
+    except AsteriaError as error:
+        return _follow_up_page(user, follow_up_id, follow_ups, packets, error)
+    return RedirectResponse(f"/follow-ups/{follow_up_id}", 303)
+
+
+@router.post("/follow-ups/{follow_up_id}/record")
+def record(
+    follow_up_id: str,
+    user: User,
+    follow_ups: FollowUps,
+    packets: Packets,
+    key: Annotated[str, Form(min_length=8, max_length=100)],
+    version: Annotated[int, Form()],
+) -> Response:
+    try:
+        follow_ups.enqueue(user, follow_up_id, key=key, version=version)
+    except AsteriaError as error:
+        return _follow_up_page(user, follow_up_id, follow_ups, packets, error)
+    return RedirectResponse(f"/follow-ups/{follow_up_id}", 303)
+
+
+@router.post("/follow-ups/{follow_up_id}/cancel")
+def cancel(
+    follow_up_id: str,
+    user: User,
+    follow_ups: FollowUps,
+    packets: Packets,
+    key: Annotated[str, Form(min_length=8, max_length=100)],
+    expected_change: Annotated[int, Form()],
+) -> Response:
+    try:
+        follow_ups.cancel(user, follow_up_id, key=key, expected_change=expected_change)
+    except AsteriaError as error:
+        return _follow_up_page(user, follow_up_id, follow_ups, packets, error)
+    return RedirectResponse(f"/follow-ups/{follow_up_id}", 303)
