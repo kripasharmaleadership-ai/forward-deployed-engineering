@@ -28,6 +28,7 @@ from asteria.web import pages
 
 log = logging.getLogger("asteria")
 HOST = "127.0.0.1"
+MAX_BODY = 64_000  # bytes. The longest note is far smaller.
 HEADERS = {
     "Content-Security-Policy": "default-src 'none'; style-src 'self'; form-action 'self'; "
     "base-uri 'none'; frame-ancestors 'none'",
@@ -41,6 +42,11 @@ class InternalError(AsteriaError):
     code = "INTERNAL"
     next_action = "Try again. If it happens again, contact support with this reference."
     retryable = True
+
+
+class TooLargeError(AsteriaError):
+    code = "TOO_LARGE"
+    next_action = "Send less text."
 
 
 class OtherSiteError(AsteriaError):
@@ -116,6 +122,8 @@ def create_app(engine: Engine, provider: DraftProvider | None = None) -> FastAPI
         start_trace()
         if _from_another_site(request):
             response = report(request, OtherSiteError("Another site sent this action."), 403)
+        elif _too_large(request):
+            response = report(request, TooLargeError("This request is too large."), 413)
         else:
             try:
                 response = await call_next(request)
@@ -131,6 +139,14 @@ def create_app(engine: Engine, provider: DraftProvider | None = None) -> FastAPI
     # Refuse other host names, so that another website cannot point its name at this server.
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=[HOST, "localhost"])
     return app
+
+
+def _too_large(request: Request) -> bool:
+    """A body must state its size, so that it can be refused before it is read."""
+    if "transfer-encoding" in request.headers:
+        return True
+    size = request.headers.get("content-length", "0")
+    return not size.isdecimal() or int(size) > MAX_BODY
 
 
 def _from_another_site(request: Request) -> bool:

@@ -255,6 +255,16 @@ def test_another_host_name_is_refused(client: TestClient) -> None:
     assert client.get("/health/live", headers={"Host": "evil.example"}).status_code == 400
 
 
+def test_a_very_large_request_is_refused(client: TestClient) -> None:
+    body = {"expected_change": 1, "analyst_note": "x" * 70_000}
+    response = client.patch(f"{API}/packets/x/draft", json=body, headers=_as("nina"))
+    _error(response, 413, "TOO_LARGE")
+    parts = client.post(
+        f"{API}/requests/REQ-104/drafts", content=iter([b"{}"]), headers=_as("nina")
+    )
+    _error(parts, 413, "TOO_LARGE")
+
+
 def test_health(client: TestClient, stocked: Engine) -> None:
     assert client.get("/health/live").json() == {"status": "ok"}
     assert client.get("/health/ready").status_code == 200

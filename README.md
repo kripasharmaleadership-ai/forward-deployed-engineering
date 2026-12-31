@@ -130,7 +130,7 @@ flowchart TD
     M7 --> M8[M8 Adoption and handoff]
 ```
 
-M0 to M3 are built and tested on Windows. M3 is the first one that you can use in a browser. The [build plan](docs/09-build-plan.md) lists the evidence each milestone needs before it counts as done.
+M0 to M4 are built and tested on Windows. M3 is the first one that you can use in a browser. The [build plan](docs/09-build-plan.md) lists the evidence each milestone needs before it counts as done.
 
 ## Get started
 
@@ -166,6 +166,10 @@ asteria evidence REQ-103 --as nina
 The result shows which record was used, which two were left out and why, and what is still missing.
 
 To use the pages, run `asteria web` and open <http://127.0.0.1:8000>. [Chapter 5](chapters/ch05/README.md#part-b-use-the-first-version) has two journeys to follow.
+
+### Evaluate it
+
+`python evaluations/run.py --name my-run` compares the application with labelled cases and writes a scorecard. The [evaluation guide](evaluations/README.md) explains what the first run found.
 
 ### Build it yourself
 
@@ -203,8 +207,8 @@ The material for Chapters 1 to 5 is ready to try. The other outputs are planned.
 |---|---|
 | Story and book | [Book context](docs/01-book-context.md) · [Chapter map](docs/02-chapter-map.md) |
 | Product | [Requirements](docs/03-product-requirements.md) · [Data and fixtures](docs/05-data-and-fixtures.md) · [API and interface](docs/06-api-and-ui.md) |
-| Design | [Architecture](docs/04-architecture.md) · [AI behaviour](docs/07-ai-behaviour.md) · [Security](docs/08-security.md) · [Design decisions](docs/decisions/README.md) |
-| Delivery | [Build plan](docs/09-build-plan.md) · [Testing and evaluation](docs/10-testing-and-evaluation.md) · [Deployment and operations](docs/11-deployment-and-operations.md) |
+| Design | [Architecture](docs/04-architecture.md) · [AI behaviour](docs/07-ai-behaviour.md) · [Security](docs/08-security.md) · [Threat model](docs/threat-model.md) · [Design decisions](docs/decisions/README.md) |
+| Delivery | [Build plan](docs/09-build-plan.md) · [Testing and evaluation](docs/10-testing-and-evaluation.md) · [Evaluation results](evaluations/README.md) · [Deployment and operations](docs/11-deployment-and-operations.md) |
 | Working with others | [Discovery and handoff](docs/12-discovery-and-handoff.md) · [Author workflow](docs/13-author-workflow.md) |
 | Reference | [Official sources](docs/14-references.md) · [Project status](docs/15-project-status.md) |
 | Building with Claude Code | [START_HERE.md](START_HERE.md) · [CLAUDE.md](CLAUDE.md) |

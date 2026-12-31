@@ -102,3 +102,32 @@ def test_an_unexplained_reference_is_never_used() -> None:
     assert unclear not in report.used
     assert report.left_out[0].reason_code == "REQUEST_UNRESOLVED"
     assert report.gaps[0].kind is GapKind.UNRESOLVED
+
+
+@pytest.mark.parametrize(
+    ("words", "disputed"),
+    [
+        ("Service date: 1 December 2025.", False),
+        ("Issued on 3 December 2025. Service date: 1 December 2025.", False),
+        ("Printed on 3 December 2025.", False),
+        ("Service date: 2 December 2025.", True),
+        ("Service date: 31 November 2025.", True),
+        ("Service date: 01/12/2025.", True),
+    ],
+)
+def test_a_confirmation_with_another_date_makes_the_date_disputed(
+    words: str, disputed: bool
+) -> None:
+    kind = DocumentType.SERVICE_CONFIRMATION
+    confirmation = Document("CONF", 1, kind, "REQ-1", None, (Passage("p1", words),))
+    report = assess(
+        REQUEST,
+        [INTAKE, confirmation],
+        [POLICY],
+        [POLICY_TEXT],
+        source_checked=True,
+        visible_request_ids=set(),
+    )
+    assert (report.request.service_date is None) == disputed
+    assert (report.policy.selected is None) == disputed
+    assert [g.item for g in report.gaps] == (["Service date"] if disputed else [])

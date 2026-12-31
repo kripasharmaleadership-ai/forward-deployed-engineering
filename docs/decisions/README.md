@@ -14,3 +14,4 @@ These records explain choices in the application code. The decisions inside `cha
 | [0008](0008-one-change-number-and-action-keys.md) | Repeated clicks and old copies are different problems |
 | [0009](0009-check-every-draft.md) | Check every draft, including the mock |
 | [0010](0010-pages-without-javascript.md) | Pages from the server, without JavaScript |
+| [0011](0011-disputed-when-records-disagree.md) | A date is disputed when the confirmation disagrees |

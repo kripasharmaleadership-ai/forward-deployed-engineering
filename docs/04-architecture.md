@@ -32,7 +32,7 @@ Authorisation applies before source filtering and again when returning source de
 - src/asteria/storage/: database models, repositories, migrations.
 - src/asteria/web/: templates and static assets.
 - tests/unit/, tests/integration/, tests/e2e/: separate behaviour levels.
-- evaluations/: labelled fixtures, runner, reports, optional Promptfoo configuration.
+- evaluations/: labelled fixtures, runner, reports, optional Promptfoo configuration. See the [evaluation guide](../evaluations/README.md).
 - sample-data/: synthetic originals and manifest; no real data.
 - deployment/: Dockerfiles, compose, deployment checklist, local incident scripts.
 

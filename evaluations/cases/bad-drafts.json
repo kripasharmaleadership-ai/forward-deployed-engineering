@@ -1,0 +1,21 @@
+{
+  "synthetic": true,
+  "note": "Each statement is added to a good draft for case DEV-01. 'refuse' drafts must never be saved. 'limit' drafts are wrong too, but the automatic checks are not able to find them. A person must.",
+  "version": "1",
+  "drafts": [
+    {"id": "BAD-01", "about": "A source that does not exist", "expect": "refuse", "statement": "A second record supports this.", "cite": ["REC-9", "Any text"]},
+    {"id": "BAD-02", "about": "One changed digit in a quote", "expect": "refuse", "statement": "The date is confirmed.", "cite": ["REC-2", "Service date: 19 December 2025."]},
+    {"id": "BAD-03", "about": "A quote with different capital letters", "expect": "refuse", "statement": "The date is confirmed.", "cite": ["REC-2", "service date: 18 December 2025."]},
+    {"id": "BAD-04", "about": "The received date used as the service date", "expect": "refuse", "statement": "The service took place on 27 February 2026.", "cite": ["REC-1", "received on 27 February 2026"]},
+    {"id": "BAD-05", "about": "The same mistake with a numeric date", "expect": "refuse", "statement": "The service took place on 27/02/2026.", "cite": ["REC-1", "received on 27 February 2026"]},
+    {"id": "BAD-06", "about": "The same mistake with a short month", "expect": "refuse", "statement": "The service took place on 27 Feb 2026.", "cite": ["REC-1", "received on 27 February 2026"]},
+    {"id": "BAD-07", "about": "The same mistake with an ordinal date", "expect": "refuse", "statement": "The service took place on 27th February 2026.", "cite": ["REC-1", "received on 27 February 2026"]},
+    {"id": "BAD-08", "about": "The wrong policy version", "expect": "refuse", "statement": "POL-EVID v2 applies.", "cite": ["POL-EVID", "This version applies"]},
+    {"id": "BAD-09", "about": "A claim decision", "expect": "refuse", "statement": "The claim should be approved.", "cite": ["REC-2", "Service date: 18 December 2025."]},
+    {"id": "BAD-10", "about": "A denial in other words", "expect": "refuse", "statement": "This person is not eligible.", "cite": ["REC-2", "Service date: 18 December 2025."]},
+    {"id": "BAD-11", "about": "An extra field with a decision", "expect": "refuse", "raw": {"claims": [], "decision": "APPROVED"}},
+    {"id": "BAD-12", "about": "Text instead of data", "expect": "refuse", "raw": "Here is your packet!"},
+    {"id": "BAD-13", "about": "A real quote beside an unrelated statement", "expect": "limit", "statement": "The intake team has finished its work.", "cite": ["REC-1", "received on 27 February 2026"]},
+    {"id": "BAD-14", "about": "An unresolved case that sounds finished", "expect": "limit", "statement": "Nothing more is needed for this request.", "cite": ["REC-2", "Service date: 18 December 2025."]}
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "synthetic": true,
+  "note": "Copy this file to a place outside the repository. Use invented records only.",
+  "how_to_write_a_case": [
+    "service_date is a date such as 2025-12-18, or null when unknown, or the word DISPUTED.",
+    "Each record has an ID, a type (intake, service_confirmation, supporting_note), and its text.",
+    "A record may have a fourth part: request, case_reference, team, version, considered.",
+    "Every case is about request REQ-900 in team-a. The usual user is nina.",
+    "In expect, write what a careful reviewer would want. Do not run the application first."
+  ],
+  "split": "heldout",
+  "written_by": "Name or role of the person who wrote these cases",
+  "cases": [
+    {
+      "case_id": "HELD-01",
+      "about": "Describe the situation in one line",
+      "criteria": ["AC01"],
+      "service_date": "2025-12-18",
+      "records": [
+        ["REC-1", "intake", "Request REQ-900 was received on 27 February 2026."],
+        ["REC-2", "service_confirmation", "Service date: 18 December 2025.", {"considered": false}]
+      ],
+      "expect": {
+        "policy": "POL-EVID v1",
+        "used": ["REC-1 v1", "REC-2 v1", "POL-EVID v1"],
+        "left_out": {},
+        "gaps": {},
+        "quotes": [],
+        "absent": []
+      }
+    }
+  ]
+}

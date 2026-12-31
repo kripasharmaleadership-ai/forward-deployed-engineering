@@ -2,6 +2,7 @@ import json
 from typing import Any
 
 import pytest
+from pydantic import ValidationError
 
 from asteria.adapters.source import SourceDocument, parse_page
 from asteria.adapters.synthetic import load_items
@@ -107,3 +108,10 @@ def test_settings_refuse_a_remote_database_and_an_empty_password() -> None:
 def test_the_password_is_not_printed() -> None:
     settings = Settings(db_password="do-not-print")  # noqa: S106
     assert "do-not-print" not in repr(settings) + str(settings.database_url())
+
+
+def test_hosted_mode_does_not_start(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The practice users are not a sign-in, so there is no setting that allows hosting."""
+    monkeypatch.setenv("ASTERIA_ENVIRONMENT", "production")
+    with pytest.raises(ValidationError):
+        Settings()

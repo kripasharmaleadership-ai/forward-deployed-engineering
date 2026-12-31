@@ -1,7 +1,7 @@
 # Project status — update after every milestone
 
 Last specification update: 31 December 2026.
-Current state: M0 TO M3 BUILT AND TESTED LOCALLY, IN MOCK MODE.
+Current state: M0 TO M4 BUILT AND TESTED LOCALLY, IN MOCK MODE.
 
 ## What exists
 
@@ -33,7 +33,7 @@ No sign-in, AI model, connection to a real source, release tag, hosted demo or p
 | M1 Sources | DONE, except the container setup, which was NOT RUN | [Connector evidence](../chapters/ch04/worked-example/connector-evidence.md) |
 | M2 Workflow | DONE | [Implementation evidence](../chapters/ch05/worked-example/implementation-evidence.md) |
 | M3 Mock application | DONE | [Implementation evidence](../chapters/ch05/worked-example/implementation-evidence.md) |
-| M4 Evaluation/boundaries | NOT STARTED | None |
+| M4 Evaluation/boundaries | DONE for the mock. Held-out cases, human review, and an independent security review were NOT RUN | [Scorecard](../evaluations/reports/m4-second-run.md), [recommendation](../evaluations/reports/release-recommendation.md), [threat model](threat-model.md) |
 | M5 Optional live adapter | NOT STARTED | Needs explicit live trial authorisation |
 | M6 Simulated actions | NOT STARTED | None |
 | M7 Operations rehearsal | NOT STARTED | None |
@@ -46,7 +46,7 @@ No sign-in, AI model, connection to a real source, release tag, hosted demo or p
 | Scenarios | SYN-001 to SYN-008, SYN-010 to SYN-015, SYN-017, SYN-018 | SYN-009 (text is shown safely, but no live model has read it) | SYN-016 |
 | Criteria | AC01 to AC08, AC10 to AC12, AC14, AC15 | AC09 (same reason) | AC13 |
 
-"Covered" means that a test in this repository passes. M4 will review them together in a scorecard.
+"Covered" means that a test in this repository passes. The [scorecard](../evaluations/reports/m4-second-run.md) checks them together.
 
 ## Differences from the specification
 
@@ -55,7 +55,7 @@ No sign-in, AI model, connection to a real source, release tag, hosted demo or p
 - Source text is stored as numbered passages. Each packet revision keeps its own copy, so there is no evidence-link table.
 - A provider does not return gaps. They come only from the rules.
 - The API differs in a few places. See [API and interface](06-api-and-ui.md#what-was-built-and-why-it-differs).
-- A reviewed packet cannot be opened again, even if missing evidence arrives later. The requirements do not say what should happen. This needs an owner decision.
+- A reviewed packet cannot be opened again, even if missing evidence arrives later. The requirements do not say what should happen. In the Chapter 6 draft, the operations manager and the reviewer choose a new, linked review cycle. It has not been built.
 
 ## Owner decisions
 
@@ -74,6 +74,8 @@ Fictional evidence-preparation workflow; no claims/clinical decisions; Python/Fa
 **30 December 2026, M0 and M1.** Windows 11, Python 3.13.1 and 3.12, PostgreSQL 17.5. Commands and results are in the [connector evidence](../chapters/ch04/worked-example/connector-evidence.md). Design records 0001 to 0005 added. NOT RUN: `compose.yaml`, because no container engine was available; macOS and Linux. Next: M2, after Chapter 5 is drafted.
 
 **31 December 2026, M2 and M3.** Windows 11, Python 3.13.1 and 3.12, PostgreSQL 17.5, Microsoft Edge. Migration 0002 added. FastAPI, Uvicorn, Jinja, python-multipart, and httpx added to the lock file. Design records 0006 to 0010 added. Commands and results are in the [implementation evidence](../chapters/ch05/worked-example/implementation-evidence.md). NOT RUN: `compose.yaml`, macOS, Linux, screen readers. Next: Chapter 6 needs M4 before M6.
+
+**31 December 2026, M4.** Windows 11, Python 3.13.1, PostgreSQL 17.5. The first evaluation run failed 7 of 31 labelled examples while all 175 tests passed. The causes were corrected, and 201 tests now pass. Commands: `python evaluations/run.py --name m4-first-run` and `--name m4-second-run`. Design record 0011 added. NOT RUN: held-out cases, human rubric, independent security review, live model, containers, macOS, Linux. See the [author handoff](author-handoffs/m4.md). Next: M6, the simulated follow-up queue for Chapter 6.
 
 ## Session log template
 

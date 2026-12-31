@@ -4,9 +4,10 @@ The caller must pass only records that the user is allowed to see.
 """
 
 from collections.abc import Collection, Iterable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import StrEnum
 
+from asteria.domain.dates import read_dates
 from asteria.domain.models import (
     Document,
     DocumentType,
@@ -87,6 +88,11 @@ def assess(
         else:
             left_out.append(_wrong_request(document, visible_request_ids))
 
+    if _dates_disagree(request, used):
+        request = replace(
+            request, service_date=None, service_date_status=ServiceDateStatus.DISPUTED
+        )
+
     gaps = [
         _excluded_record(name, excluded_types[kind])
         if kind in excluded_types
@@ -119,6 +125,23 @@ def assess(
         )
 
     return EvidenceReport(request, tuple(used), tuple(left_out), decision, tuple(gaps))
+
+
+def _dates_disagree(request: Request, used: Iterable[Document]) -> bool:
+    """A confirmation that states another service date makes the date disputed.
+
+    This rule never chooses a date. It only stops the application from relying on one.
+    """
+    if request.service_date is None:
+        return False
+    for document in used:
+        if document.document_type is DocumentType.SERVICE_CONFIRMATION:
+            for passage in document.passages:
+                dates = read_dates(passage.text)
+                stated = "service" in passage.text.lower() and (dates.found or dates.unreadable)
+                if stated and request.service_date not in dates.found:
+                    return True
+    return False
 
 
 def _unresolved(document: Document) -> LeftOut:

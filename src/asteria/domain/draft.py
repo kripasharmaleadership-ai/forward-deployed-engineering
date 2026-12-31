@@ -5,11 +5,12 @@ known facts. They cannot tell whether a real quote supports the sentence beside 
 """
 
 import re
-from datetime import date, datetime
+from datetime import date
 from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
+from asteria.domain.dates import read_dates
 from asteria.domain.models import DocumentType, ServiceDateStatus
 from asteria.domain.packet import Citation, Claim, PacketGap, Snapshot, SourceCopy
 from asteria.errors import OutputValidationError
@@ -108,34 +109,26 @@ def _cites_policy(claim: Claim, snapshot: Snapshot) -> bool:
 
 
 POLICY_LABEL = re.compile(r"\bPOL-[A-Z0-9-]+(?: v\d+)?\b", re.IGNORECASE)
-_MONTH = "January|February|March|April|May|June|July|August|September|October|November|December"
-_DATES = [
-    (re.compile(rf"\b\d{{1,2}} (?:{_MONTH}) \d{{4}}\b", re.IGNORECASE), "%d %B %Y"),
-    (re.compile(rf"\b(?:{_MONTH}) \d{{1,2}}, \d{{4}}\b", re.IGNORECASE), "%B %d, %Y"),
-    (re.compile(r"\b\d{4}-\d{2}-\d{2}\b"), "%Y-%m-%d"),
-]
-
-
-def dates_in(text: str) -> set[date]:
-    found = set()
-    for pattern, layout in _DATES:
-        for match in pattern.findall(text):
-            try:
-                found.add(datetime.strptime(match, layout).date())
-            except ValueError:
-                raise OutputValidationError("WRONG_DATE") from None
-    return found
+# A packet supports a decision that a person makes. It never states one.
+DECISION = re.compile(
+    r"\b(approv\w*|disapprov\w*|reject\w*|den(?:y|ied|ies|ial)|(?:in)?eligib\w*|entitled)\b",
+    re.IGNORECASE,
+)
 
 
 def _check_known_facts(claim: Claim, snapshot: Snapshot) -> None:
     """Compare dates and policy versions with the rules, not with the wording of a quote."""
     labels = set(POLICY_LABEL.findall(claim.statement))
-    dates = dates_in(claim.statement)
+    written = read_dates(claim.statement)
+    if DECISION.search(claim.statement):
+        raise OutputValidationError("CLAIM_DECISION")
+    if written.unreadable:
+        raise OutputValidationError("WRONG_DATE")
     if labels:
         if labels != {snapshot.policy} or not _cites_policy(claim, snapshot):
             raise OutputValidationError("WRONG_POLICY")
-        period = [dates_in(q.quote) for q in claim.citations if q.label == snapshot.policy]
-        allowed = set().union(*period)
+        period = [read_dates(q.quote).found for q in claim.citations if q.label == snapshot.policy]
+        allowed = set[date]().union(*period)
         if snapshot.service_date:
             allowed.add(snapshot.service_date)
     elif re.search(r"\bservices?\b", claim.statement, re.IGNORECASE):
@@ -143,6 +136,6 @@ def _check_known_facts(claim: Claim, snapshot: Snapshot) -> None:
     elif re.search(r"\breceived\b", claim.statement, re.IGNORECASE):
         allowed = {snapshot.received_on}
     else:
-        allowed = set().union(*(dates_in(q.quote) for q in claim.citations))
-    if not dates <= allowed:
+        allowed = set[date]().union(*(read_dates(q.quote).found for q in claim.citations))
+    if not written.found <= allowed:
         raise OutputValidationError("WRONG_DATE")

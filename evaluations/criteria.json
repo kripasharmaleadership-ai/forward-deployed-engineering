@@ -1,0 +1,109 @@
+{
+  "note": "Which tests show each requirement in docs/03. A missing test counts as a failure.",
+  "criteria": {
+    "AC01": {
+      "about": "Routine request: historical policy and excerpts",
+      "tests": [
+        "test_ac01_routine_draft_uses_the_historical_policy",
+        "test_journeys_1_and_3_in_the_pages"
+      ]
+    },
+    "AC02": {
+      "about": "Missing service date stays missing",
+      "tests": [
+        "test_ac02_and_ac11_partial_packet_needs_every_gap_confirmed",
+        "test_a_received_date_cannot_fill_an_unknown_service_date"
+      ]
+    },
+    "AC03": {
+      "about": "Overlapping policies: conflict shown",
+      "tests": [
+        "test_ac03_two_matching_policies_are_shown_and_none_is_chosen"
+      ]
+    },
+    "AC04": {
+      "about": "Other teams are refused without details",
+      "tests": [
+        "test_ac04_other_teams_get_the_same_answer_as_for_no_packet",
+        "test_every_protected_route_hides_another_teams_work",
+        "test_a_restricted_record_is_not_mentioned_in_a_packet"
+      ]
+    },
+    "AC05": {
+      "about": "Provider or source unavailable: work is kept",
+      "tests": [
+        "test_ac05_and_ac06_a_failed_attempt_keeps_the_saved_draft",
+        "test_failed_refresh_keeps_stored_evidence",
+        "test_an_unchecked_source_blocks_submission"
+      ]
+    },
+    "AC06": {
+      "about": "Invented citation or altered quote is refused",
+      "tests": [
+        "test_one_broken_statement_rejects_the_whole_draft",
+        "test_ac06_invalid_output_saves_nothing"
+      ]
+    },
+    "AC07": {
+      "about": "Return with a reason; old revision unchanged",
+      "tests": [
+        "test_ac07_return_and_correct",
+        "test_a_return_needs_a_reason",
+        "test_the_database_refuses_to_change_a_submitted_revision"
+      ]
+    },
+    "AC08": {
+      "about": "A repeated action has one effect",
+      "tests": [
+        "test_ac08_a_second_click_has_one_effect",
+        "test_a_repeated_review_returns_the_first_result"
+      ]
+    },
+    "AC09": {
+      "about": "Instructions inside a source do nothing",
+      "tests": [
+        "test_syn_009_text_from_people_and_sources_never_becomes_markup"
+      ],
+      "note": "Tested with the mock only. No model has read such a source."
+    },
+    "AC10": {
+      "about": "An old copy cannot overwrite newer work",
+      "tests": [
+        "test_ac10_an_old_copy_cannot_overwrite_newer_work",
+        "test_a_conflict_keeps_what_the_person_typed"
+      ]
+    },
+    "AC11": {
+      "about": "Partial packets need confirmed gaps",
+      "tests": [
+        "test_ac02_and_ac11_partial_packet_needs_every_gap_confirmed",
+        "test_journey_2_in_the_pages"
+      ]
+    },
+    "AC12": {
+      "about": "Mock mode works without a network",
+      "tests": [
+        "test_ac12_the_mock_opens_no_network_connection"
+      ]
+    },
+    "AC13": {
+      "about": "A live failure is never shown as a mock success",
+      "tests": [],
+      "not_run": "There is no live mode yet."
+    },
+    "AC14": {
+      "about": "Export has the same checks as the view",
+      "tests": [
+        "test_ac14_export_uses_the_same_checks_as_the_view",
+        "test_every_protected_route_hides_another_teams_work"
+      ]
+    },
+    "AC15": {
+      "about": "Records that are left out, and why",
+      "tests": [
+        "test_ac15_wrong_request_records_never_reach_the_provider",
+        "test_syn_018_leaving_out_a_required_record_keeps_its_gap_open"
+      ]
+    }
+  }
+}
