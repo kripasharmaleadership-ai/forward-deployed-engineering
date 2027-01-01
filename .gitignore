@@ -27,6 +27,9 @@ htmlcov/
 *.dump
 /tmp/
 /exports/
+/results/
+/before.json
+/backup.json
 
 # Editors and operating systems
 .vscode/

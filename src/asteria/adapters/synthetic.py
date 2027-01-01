@@ -4,6 +4,7 @@ It reads local files. It does not show how any real service behaves.
 """
 
 import json
+import time
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -84,6 +85,21 @@ class NotResponding(_Wrapper):
         return super().fetch_page(cursor)
 
 
+class SlowToAnswer(_Wrapper):
+    """Answer correctly, but late. The caller must decide how long to wait."""
+
+    def __init__(self, source: DocumentSource, seconds: float) -> None:
+        super().__init__(source)
+        self._seconds = seconds
+        self.answered = 0
+
+    def fetch_page(self, cursor: str | None) -> str:
+        time.sleep(self._seconds)
+        page = super().fetch_page(cursor)
+        self.answered += 1
+        return page
+
+
 class AccessDenied(_Wrapper):
     def __init__(self, source: DocumentSource) -> None:
         super().__init__(source)
@@ -122,6 +138,7 @@ SIMULATIONS = {
     "repeated-page": "Deliver every page twice",
     "short-outage": "Time out twice, then recover",
     "outage": "Never respond",
+    "slow": "Answer after 30 seconds, which is too late",
     "denied": "Refuse access",
     "new-version": "Add version 2 of REC-402",
     "changed-content": "Change the text of REC-402 v1 without a new version",
@@ -141,6 +158,8 @@ def build_source(sample_data: Path, simulate: str | None = None) -> DocumentSour
             return NotResponding(source, failures=2)
         case "outage":
             return NotResponding(source)
+        case "slow":
+            return SlowToAnswer(source, seconds=30)
         case "denied":
             return AccessDenied(source)
         case "changed-content":

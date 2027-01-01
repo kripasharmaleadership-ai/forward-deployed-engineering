@@ -5,14 +5,23 @@ import sys
 
 import uvicorn
 from sqlalchemy import Engine, inspect
+from sqlalchemy.exc import OperationalError
 
+from asteria import telemetry
+from asteria.adapters.mock_provider import DelayedMock
 from asteria.adapters.synthetic import SIMULATIONS, SOURCE_NAME, build_source
 from asteria.config import Settings
-from asteria.errors import AsteriaError, ConfigurationError, NotFoundError
+from asteria.errors import (
+    AsteriaError,
+    ConfigurationError,
+    DatabaseUnavailableError,
+    NotFoundError,
+)
 from asteria.main import HOST, create_app
 from asteria.services.evidence import EvidenceService
 from asteria.services.refusals import recent_refusals
 from asteria.services.seed import seed
+from asteria.services.status import read_status
 from asteria.services.sync import sync
 from asteria.storage.database import connect, migrate, reset
 
@@ -47,6 +56,8 @@ def _parser() -> argparse.ArgumentParser:
     web = commands.add_parser("web", help="open the web pages and API to this computer only")
     web.add_argument("--port", type=int, default=8000)
 
+    commands.add_parser("status", help="show what works now, and what was not checked")
+
     refused = commands.add_parser("refusals", help="show who was refused, what action, and when")
     refused.add_argument("--limit", type=int, default=20, help="how many to show, newest first")
 
@@ -60,20 +71,23 @@ def main(argv: list[str] | None = None) -> int:
     try:
         settings = Settings()
         engine = connect(settings)
+        telemetry.start(settings.telemetry)
         try:
-            _run(args, settings, engine)
+            return _run(args, settings, engine)
+        except OperationalError as error:
+            raise DatabaseUnavailableError from error
         finally:
+            telemetry.stop()
             engine.dispose()
     except AsteriaError as error:
         print(f"{error.code}: {error.message}\nNext: {error.next_action}", file=sys.stderr)
         return 1
-    return 0
 
 
-def _run(args: argparse.Namespace, settings: Settings, engine: Engine) -> None:
+def _run(args: argparse.Namespace, settings: Settings, engine: Engine) -> int:
     if args.command != "setup" and not inspect(engine).has_table("sync_state"):
         raise ConfigurationError("The database has no tables yet.", "Run: asteria setup")
-    if args.command in ("web", "refusals") and not inspect(engine).has_table("refusals"):
+    if args.command in ("web", "refusals", "status") and not inspect(engine).has_table("refusals"):
         raise ConfigurationError("The database needs the newer tables.", "Run: asteria setup")
     match args.command:
         case "setup":
@@ -103,7 +117,12 @@ def _run(args: argparse.Namespace, settings: Settings, engine: Engine) -> None:
             _print_passage(EvidenceService(engine, SOURCE_NAME), args)
         case "web":
             print(f"Open http://{HOST}:{args.port} (stop with Ctrl+C)", flush=True)
-            uvicorn.run(create_app(engine), host=HOST, port=args.port, access_log=False)
+            delay = settings.draft_delay_ms / 1000
+            provider = DelayedMock(delay, settings.draft_delay_every) if delay else None
+            app = create_app(engine, provider)
+            uvicorn.run(app, host=settings.web_host(), port=args.port, access_log=False)
+        case "status":
+            return _print_status(engine)
         case "refusals":
             _print_refusals(engine, args.limit)
         case "reset":
@@ -111,6 +130,23 @@ def _run(args: argparse.Namespace, settings: Settings, engine: Engine) -> None:
             print(f"Every row in '{settings.db_name}' was deleted. Run: asteria setup")
         case _:
             raise NotFoundError("Unknown command.")
+    return 0
+
+
+def _print_status(engine: Engine) -> int:
+    """Only counts and codes, because an operator may not open evidence."""
+    now = read_status(engine, SOURCE_NAME)
+    last = f"{now.last_success_at:%Y-%m-%d %H:%M} UTC" if now.last_success_at else "never"
+    print(f"Release:     {now.release}, tables {now.tables}")
+    print("Database:    ready")
+    if now.source_checked:
+        print(f"Documents:   checked {last}")
+    else:
+        print(f"Documents:   NOT CHECKED. {now.problem} Last complete import: {last}")
+    print(f"Packets:     {now.packets or 'none'}")
+    print(f"Follow-ups:  {now.queued} recorded, nothing sent")
+    print(f"Failed drafts in the last day: {now.failed_drafts or 'none'}")
+    return 0 if now.source_checked else 1
 
 
 def _print_evidence(service: EvidenceService, user: str, request_id: str) -> None:

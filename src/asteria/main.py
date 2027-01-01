@@ -1,6 +1,7 @@
 """Put the parts together and serve them on this computer only."""
 
 import logging
+import time
 import traceback
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
@@ -11,17 +12,19 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import Engine, text
-from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.exc import OperationalError, SQLAlchemyError
+from sqlalchemy.exc import TimeoutError as PoolTimeoutError
 from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+from asteria import __version__, telemetry
 from asteria.adapters.mock_provider import MockProvider
 from asteria.adapters.provider import DraftProvider
 from asteria.adapters.synthetic import SOURCE_NAME
 from asteria.api import routes
 from asteria.api.common import USER_COOKIE, error_body, status_of
-from asteria.errors import AsteriaError, InputError, NotFoundError
+from asteria.errors import AsteriaError, DatabaseUnavailableError, InputError, NotFoundError
 from asteria.services.evidence import EvidenceService
 from asteria.services.follow_ups import FollowUpService
 from asteria.services.packets import PacketService
@@ -70,7 +73,7 @@ def create_app(engine: Engine, provider: DraftProvider | None = None) -> FastAPI
     # The interactive API pages load scripts from the internet, so they are turned off.
     app = FastAPI(
         title="Asteria Evidence Assistant (invented data, local practice only)",
-        version="0.3.0",
+        version=__version__,
         docs_url=None,
         redoc_url=None,
         openapi_url="/api/v1/openapi.json",
@@ -97,6 +100,7 @@ def create_app(engine: Engine, provider: DraftProvider | None = None) -> FastAPI
         return JSONResponse({"status": "ok"})
 
     def report(request: Request, error: AsteriaError, status: int) -> Response:
+        telemetry.note_error(error.code)
         if request.url.path.startswith("/api/"):
             return JSONResponse(error_body(error).model_dump(), status)
         page = pages.error_page(error, request.cookies.get(USER_COOKIE))
@@ -106,6 +110,12 @@ def create_app(engine: Engine, provider: DraftProvider | None = None) -> FastAPI
     @app.exception_handler(AsteriaError)
     async def expected(request: Request, error: AsteriaError) -> Response:
         return report(request, error, status_of(error))
+
+    @app.exception_handler(OperationalError)
+    @app.exception_handler(PoolTimeoutError)
+    async def no_database(request: Request, error: Exception) -> Response:
+        log.error("%s %s", trace_id(), type(error).__name__)
+        return report(request, DatabaseUnavailableError(), 503)
 
     @app.exception_handler(RequestValidationError)
     async def invalid(request: Request, error: RequestValidationError) -> Response:
@@ -137,7 +147,18 @@ def create_app(engine: Engine, provider: DraftProvider | None = None) -> FastAPI
     async def protect(
         request: Request, call_next: Callable[[Request], Awaitable[Response]]
     ) -> Response:
-        start_trace()
+        started = time.perf_counter()
+        with telemetry.web_request() as span:
+            start_trace(telemetry.trace_of(span))
+            response = await answer(request, call_next)
+            route = getattr(request.scope.get("route"), "path", "unmatched")
+            took = time.perf_counter() - started
+            telemetry.finish_request(span, request.method, route, response.status_code, took)
+        return response
+
+    async def answer(
+        request: Request, call_next: Callable[[Request], Awaitable[Response]]
+    ) -> Response:
         if _from_another_site(request):
             response = report(request, OtherSiteError("Another site sent this action."), 403)
         elif _too_large(request):

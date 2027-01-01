@@ -1,0 +1,7 @@
+# Send only what the image needs. This also keeps .env and the book out of it.
+*
+!requirements-app.lock
+!src
+!sample-data
+**/__pycache__
+**/*.egg-info

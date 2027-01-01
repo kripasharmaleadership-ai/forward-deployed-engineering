@@ -31,6 +31,7 @@ STATUS = {
     errors.LimitReachedError: 409,
     errors.SourceNotCheckedError: 503,
     errors.ProviderUnavailableError: 503,
+    errors.DatabaseUnavailableError: 503,
     errors.OutputValidationError: 502,
 }
 

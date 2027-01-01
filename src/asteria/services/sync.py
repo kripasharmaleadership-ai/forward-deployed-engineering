@@ -11,23 +11,30 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from asteria.adapters.source import DocumentSource, SourceDocument, SourcePage, parse_page
+from asteria.deadline import DeadlinePassed, within
 from asteria.errors import (
     AsteriaError,
     ContentConflictError,
     SourceResponseError,
+    SourceTimeoutError,
     SourceUnavailableError,
     SyncConflictError,
 )
 from asteria.storage.tables import PassageRow, SourceVersionRow, SyncStateRow
+from asteria.telemetry import step
 
 MAX_PAGES = 1000
 
 
 @dataclass(frozen=True)
 class RetryPolicy:
+    """All times are in seconds. Nobody has agreed these values with a source owner."""
+
     attempts: int = 3
     base_delay: float = 0.5
-    max_total_wait: float = 5.0
+    max_total_wait: float = 5.0  # Pauses between the attempts for one page.
+    attempt_limit: float = 2.0  # Waiting for one answer.
+    total_limit: float = 20.0  # The whole import, with every page, attempt, and pause.
 
 
 @dataclass
@@ -47,17 +54,31 @@ def sync(
     sleep: Callable[[float], None] = time.sleep,
 ) -> SyncResult:
     """Import everything after the saved place. A failure keeps the pages already stored."""
+    policy = retry or RetryPolicy()
+    with step("source.import"):
+        return _import(engine, source, from_start, policy, sleep)
+
+
+def _import(
+    engine: Engine,
+    source: DocumentSource,
+    from_start: bool,
+    policy: RetryPolicy,
+    sleep: Callable[[float], None],
+) -> SyncResult:
     result = SyncResult()
+    ends = time.monotonic() + policy.total_limit
     saved = _start(engine, source.name)
     cursor = None if from_start else saved
     try:
         while True:
-            page = parse_page(_fetch(source, cursor, retry or RetryPolicy(), sleep, result))
+            page = parse_page(_fetch(source, cursor, policy, ends, sleep, result))
             if page.has_more and page.cursor == cursor:
                 raise SourceResponseError("The document service did not move to the next page.")
             if result.pages >= MAX_PAGES:
                 raise SourceResponseError("The document service sent too many pages.")
-            added = _store(engine, source.name, page, expected_cursor=saved)
+            with step("source.store"):
+                added = _store(engine, source.name, page, expected_cursor=saved)
             result.pages += 1
             result.added += added
             result.already_stored += len(page.documents) - added
@@ -78,6 +99,7 @@ def _fetch(
     source: DocumentSource,
     cursor: str | None,
     retry: RetryPolicy,
+    ends: float,
     sleep: Callable[[float], None],
     result: SyncResult,
 ) -> str:
@@ -85,16 +107,29 @@ def _fetch(
     waited = 0.0
     for attempt in range(1, retry.attempts + 1):
         try:
-            return source.fetch_page(cursor)
+            return _ask(source, cursor, attempt, min(retry.attempt_limit, ends - time.monotonic()))
         except SourceUnavailableError:
             # Wait longer each time, by a random amount, so clients do not all retry together.
             delay = random.uniform(0.5, 1.0) * retry.base_delay * 2 ** (attempt - 1)  # noqa: S311
             if attempt == retry.attempts or waited + delay > retry.max_total_wait:
                 raise
+            if time.monotonic() + delay >= ends:
+                raise
             sleep(delay)
             waited += delay
             result.retries += 1
     raise AssertionError("unreachable: attempts must be at least 1")
+
+
+def _ask(source: DocumentSource, cursor: str | None, attempt: int, limit: float) -> str:
+    """One attempt. A late answer is thrown away, because only the caller can store a page."""
+    with step("source.fetch", attempt=attempt):
+        if limit <= 0:
+            raise SourceTimeoutError("The import took too long, so it was stopped.")
+        try:
+            return within(limit, lambda: source.fetch_page(cursor))
+        except DeadlinePassed:
+            raise SourceTimeoutError("The document service did not answer in time.") from None
 
 
 def _start(engine: Engine, name: str) -> str | None:

@@ -221,6 +221,49 @@
       "tests": [
         "test_sec07_logs_hold_no_notes_questions_reasons_or_source_text"
       ]
+    },
+    "OPS01": {
+      "about": "Waiting has an end, and a late answer changes nothing",
+      "tests": [
+        "test_ops01_a_slow_source_is_given_up_and_its_late_answer_is_not_stored",
+        "test_ops01_the_whole_import_has_a_limit_too",
+        "test_ops01_a_slow_draft_ends_and_its_late_answer_is_not_saved",
+        "test_ops01_a_delayed_mock_says_what_it_is"
+      ]
+    },
+    "OPS02": {
+      "about": "A database stop is explained, and its return costs no request",
+      "tests": [
+        "test_ops02_a_restarted_database_costs_no_user_a_request",
+        "test_ops02_an_outage_says_to_look_before_repeating",
+        "test_ops02_live_and_ready_answer_different_questions"
+      ]
+    },
+    "OPS03": {
+      "about": "The status separates the database from the documents",
+      "tests": [
+        "test_ops03_status_separates_the_database_from_the_source",
+        "test_ops03_ready_stays_green_when_only_the_source_is_down"
+      ]
+    },
+    "OPS04": {
+      "about": "Timing records hold no content, and losing them stops no work",
+      "tests": [
+        "test_ops04_one_reference_connects_the_answer_and_its_steps",
+        "test_ops04_records_hold_no_content_names_or_ids",
+        "test_ops04_a_field_that_nobody_allowed_is_left_out",
+        "test_ops04_measurements_have_few_labels",
+        "test_ops04_a_broken_destination_does_not_break_the_work"
+      ]
+    },
+    "OPS05": {
+      "about": "A container reaches only its own database, and is open only to this computer",
+      "tests": [
+        "test_container_mode_does_not_start_outside_a_container",
+        "test_container_mode_reaches_only_its_own_database",
+        "test_native_mode_is_unchanged",
+        "test_ports_are_published_to_this_computer_only"
+      ]
     }
   }
 }

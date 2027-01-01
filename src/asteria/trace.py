@@ -6,8 +6,9 @@ from contextvars import ContextVar
 _current: ContextVar[str | None] = ContextVar("trace_id", default=None)
 
 
-def start_trace() -> str:
-    value = uuid.uuid4().hex
+def start_trace(value: str | None = None) -> str:
+    """Use the ID of the timing records when they are on, so that one ID finds both."""
+    value = value or uuid.uuid4().hex
     _current.set(value)
     return value
 

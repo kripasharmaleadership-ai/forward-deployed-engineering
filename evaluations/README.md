@@ -30,6 +30,7 @@ This takes about a minute. It uses a temporary database, so your practice packet
 | [reports/ch07-second-run.md](reports/ch07-second-run.md) | The scorecard after the corrections |
 | [reports/ch08-first-run.md](reports/ch08-first-run.md) | Two new cases about access, before any change to the code. One did not match. The tests were not part of this run |
 | [reports/ch08-second-run.md](reports/ch08-second-run.md) | The scorecard after the corrections, with SEC01 to SEC07 |
+| [reports/ch09-run.md](reports/ch09-run.md) | The scorecard for the rehearsed release, with OPS01 to OPS05 |
 | [reports/release-recommendation.md](reports/release-recommendation.md) | What the results allow us to do next |
 
 ## What it cannot tell you

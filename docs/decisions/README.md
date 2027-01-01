@@ -21,3 +21,7 @@ These records explain choices in the application code. The decisions inside `cha
 | [0015](0015-another-person-reviews.md) | Another person reviews |
 | [0016](0016-the-first-saved-change-wins.md) | The change that is saved first wins |
 | [0017](0017-record-refusals-without-content.md) | Record refusals without content, and name the follow-up in the history |
+| [0018](0018-container-mode-for-one-computer.md) | Container mode, for one computer |
+| [0019](0019-waiting-has-an-end.md) | Waiting has an end, and only one part repeats |
+| [0020](0020-timing-records-with-an-allowed-list.md) | Timing records, with a list of allowed fields |
+| [0021](0021-a-database-stop-is-not-an-unknown-error.md) | A database stop is not an unknown error |

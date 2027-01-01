@@ -1,7 +1,7 @@
 # Project status — update after every milestone
 
-Last specification update: 31 December 2026.
-Current state: M0 TO M4 AND M6 BUILT AND TESTED LOCALLY, IN MOCK MODE.
+Last update: 1 January 2027.
+Current state: M0 TO M4 AND M6 BUILT AND TESTED LOCALLY, IN MOCK MODE. M7 REHEARSED LOCALLY, WITH CHECKS STILL OPEN.
 
 ## What exists
 
@@ -23,6 +23,8 @@ The Chapter 7 exercise is in `chapters/ch07`. It has an evaluation plan, a resul
 
 The Chapter 8 exercise is in `chapters/ch08`. It has a trust map, a permission matrix, a data register, a responsibility map, a decision log, security evidence, and a review record. **The review record is blank, because nobody has reviewed the project.** No reader has tried the exercise yet. See the [author handoff](author-handoffs/ch08.md).
 
+The Chapter 9 exercise is in `chapters/ch09`. It has a release manifest, a deployment map, a checklist, a telemetry contract, a load test plan, measurements, a runbook, a rehearsal report, and recovery evidence. **Nobody except the builders has followed the runbook.** See the [author handoff](author-handoffs/ch09.md).
+
 The code in `src/asteria` can import invented documents from a synthetic service, choose a policy version, and show the evidence and gaps for a request. An analyst can prepare, submit, and correct a packet, and a reviewer can return it or finish the review. This works in the browser and through an API on one computer. A fixed template writes the drafts.
 
 An analyst can also prepare a follow-up for a gap, approve its exact text, and record it in a local queue. This is a simulation and sends nothing.
@@ -33,7 +35,7 @@ Chapter 4 settled the partial-packet question: a reviewer accepts a packet with 
 
 ## What does not yet exist
 
-No sign-in, AI model, agent, real message, connection to a real source, release tag, hosted demo or performance measurement exists. The history of actions can be changed by anyone with database access. No independent reader has followed the setup.
+No sign-in, AI model, agent, real message, connection to a real source, release tag, or hosted demo exists. The performance measurements describe one computer and invented work. No alert, regular backup, or support arrangement exists. The history of actions can be changed by anyone with database access. No independent reader has followed the setup.
 
 ## Milestone ledger
 
@@ -46,7 +48,7 @@ No sign-in, AI model, agent, real message, connection to a real source, release 
 | M4 Evaluation/boundaries | DONE for the mock. Held-out cases, human review, and an independent security review were NOT RUN | [Scorecard](../evaluations/reports/m4-second-run.md), [recommendation](../evaluations/reports/release-recommendation.md), [threat model](threat-model.md) |
 | M5 Optional live adapter | NOT STARTED | Needs explicit live trial authorisation |
 | M6 Simulated actions | DONE for the local simulation. No agent has been compared with it | [Action evidence](../chapters/ch06/worked-example/action-evidence.md), [scorecard](../evaluations/reports/m6-run.md) |
-| M7 Operations rehearsal | NOT STARTED | None |
+| M7 Operations rehearsal | PARTLY DONE. Containers, health, timing records, load, outages, rollback of source code, and restore were rehearsed with Podman on Windows. NOT RUN: GitHub Actions, Docker Engine, rollback between two images | [Rehearsal report](../chapters/ch09/worked-example/rehearsal-report.md), [recovery evidence](../chapters/ch09/worked-example/recovery-evidence.md), [performance report](../chapters/ch09/worked-example/performance-report.md), [scorecard](../evaluations/reports/ch09-run.md) |
 | M8 Adoption/handoff | NOT STARTED | None |
 
 ## Scenarios and acceptance criteria covered
@@ -57,8 +59,9 @@ No sign-in, AI model, agent, real message, connection to a real source, release 
 | Criteria | AC01 to AC08, AC10 to AC12, AC14, AC15 | AC09 (same reason) | AC13 |
 | Follow-up criteria | ACT01 to ACT09 | None | None |
 | Access and history criteria | SEC01 to SEC07 | None | None |
+| Operations criteria | OPS01 to OPS05 | None | None |
 
-"Covered" means that a test in this repository passes. The [scorecard](../evaluations/reports/ch08-second-run.md) checks them together.
+"Covered" means that a test in this repository passes. The [scorecard](../evaluations/reports/ch09-run.md) checks them together.
 
 ## Differences from the specification
 
@@ -78,7 +81,7 @@ Licence: MIT for all code, documentation and synthetic data in this repository. 
 
 Decided on 31 December 2026: nobody reviews a packet that they submitted; the change that is saved first wins when access is removed; refused attempts are recorded without content. See decisions [0015](decisions/0015-another-person-reviews.md) to [0017](decisions/0017-record-refusals-without-content.md).
 
-Not decided: the security reviewer, and the owner and period for each copy of the data.
+Not decided: the security reviewer; the owner and period for each copy of the data, including timing records and backups; the database log setting; who watches the service and answers; how much work may be lost and how long recovery may take.
 
 Deferred: live provider budget/model, hosted infrastructure and identity, external reporting contact. Local mock milestones can proceed without these.
 
@@ -100,10 +103,12 @@ Fictional evidence-preparation workflow; no claims/clinical decisions; Python/Fa
 
 **31 December 2026, Chapter 8 boundaries.** Built on commit `bb503c1`. Windows 11, Python 3.13.1 and 3.12.5, PostgreSQL 17.5, Microsoft Edge. New tests were run before the code was changed: 9 of 16 failed. The causes were a gap in timing, a review of one's own packet, a history without follow-up IDs, and refusals that nobody recorded. All were corrected, and 251 tests now pass. Migration 0004 added, so existing databases need `asteria setup`. No new packages. Design records 0015 to 0017 added. One finding is open: PostgreSQL's own log can include a refused row. Results are in the [security evidence](../chapters/ch08/worked-example/security-evidence.md). NOT RUN: independent security review, held-out cases, tasks with people, live model, load, containers, macOS, Linux, screen readers. See the [author handoff](author-handoffs/ch08.md). Next: name a security reviewer, and prepare Chapter 9.
 
+**1 January 2027, Chapter 9 operations rehearsal (M7).** Built on commit `8a3df74`. Windows 11, Python 3.13.1 and 3.12.5, PostgreSQL 17.5, Podman 5.8.5, k6 2.4.0, Microsoft Edge. The container setup ran for the first time. New packages: `opentelemetry-sdk` and `opentelemetry-semantic-conventions`. No migration. Before the code was changed, a database restart made 5 of 8 requests fail while `/health/ready` was green. It was corrected, and 274 tests now pass. Design records 0018 to 0021 added. The database log finding is still open. NOT RUN: GitHub Actions, Docker Engine, rollback between images, a second person following the runbook, independent security review, live model, macOS, Linux. See the [author handoff](author-handoffs/ch09.md). Next: commit and see the first GitHub Actions run, name owners for the open decisions, and prepare Chapter 10.
+
 ## Session log template
 
 Date; requested milestone; environment; files changed; actual commands/results; acceptance IDs checked; tests not run and why; decisions/ADRs; deviations; known defects; next step; author handoff path; commit ID if available.
 
 ## Book continuity
 
-Chapters 1 to 8 are drafted in the authoring conversation. Corrections for Chapter 8 are in its [author handoff](author-handoffs/ch08.md). Chapters 9–12 will be written later against verified implementation evidence. Preserve chapter titles and the story's distinction between observations, hypotheses and demonstrated outcomes. Code generation does not authorise manuscript rewrites.
+Chapters 1 to 9 are drafted in the authoring conversation. Corrections for Chapter 9 are in its [author handoff](author-handoffs/ch09.md). Chapters 10–12 will be written later against verified implementation evidence. Preserve chapter titles and the story's distinction between observations, hypotheses and demonstrated outcomes. Code generation does not authorise manuscript rewrites.

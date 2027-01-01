@@ -97,4 +97,14 @@ Every one of these must be checked in the stored data, not only in the message.
 | SEC06 | An attempt is refused | Who, kind of action, code, time and reference are recorded; no ID or content |
 | SEC07 | Work, conflicts and failures happen | The application log holds no typed text and no source text |
 
+## Acceptance tests for operations (Chapter 9)
+
+| ID | Condition | Required result |
+|---|---|---|
+| OPS01 | A source or a draft takes too long | Waiting ends; a late answer stores nothing; the same action can be tried again |
+| OPS02 | The database stops, or returns after a restart | A clear message that does not claim a result; the next request works without restarting the application |
+| OPS03 | The last import did not finish | The status shows it, although the database is ready; saved work can still be read |
+| OPS04 | Timing records are on | No content, names, or IDs; few labels; losing the records stops no work |
+| OPS05 | The application runs in a container | It uses only its own database, and only this computer can reach it |
+
 These are project criteria, not universal industry thresholds. Record evidence for each in the release scorecard.

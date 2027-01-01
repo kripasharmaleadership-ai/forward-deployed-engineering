@@ -6,7 +6,7 @@ A forward deployed engineer (FDE) works beside the people who have a problem, fi
 
 > [!IMPORTANT]
 > **Project status: the first version works on one computer, with invented data.**
-> You can prepare an evidence packet, submit it, review it, and correct it in a browser. You can also record a simulated follow-up for missing evidence, which sends nothing. A fixed template writes the drafts. There is no AI model, sign-in, or connection to a real system. The diagrams below also show planned parts. See [project status](docs/15-project-status.md) for progress.
+> You can prepare an evidence packet, submit it, review it, and correct it in a browser. You can also record a simulated follow-up for missing evidence, which sends nothing. It can also run in containers on your computer. A fixed template writes the drafts. There is no AI model, sign-in, or connection to a real system. The diagrams below also show planned parts. See [project status](docs/15-project-status.md) for progress.
 
 **On this page:** [The story](#the-story) · [What it will do](#what-the-application-will-do) · [How it works](#how-it-works) · [Architecture](#architecture) · [Roadmap](#roadmap) · [Get started](#get-started) · [Chapter map](#chapter-map) · [Documentation](#documentation)
 
@@ -106,7 +106,8 @@ flowchart TD
 | Database | PostgreSQL, SQLAlchemy, Alembic |
 | Web pages | Jinja templates, minimal JavaScript |
 | Tests | pytest |
-| Local setup | Docker Compose |
+| Local setup | Docker Compose or Podman |
+| Timing records | OpenTelemetry SDK, off by default |
 
 Three choices shape the design:
 
@@ -130,13 +131,13 @@ flowchart TD
     M7 --> M8[M8 Adoption and handoff]
 ```
 
-M0 to M4 and M6 are built and tested on Windows. M3 is the first one that you can use in a browser. M5 is optional and has not started. The [build plan](docs/09-build-plan.md) lists the evidence each milestone needs before it counts as done.
+M0 to M4, M6, and M7 are built and tested on Windows. M7 is a rehearsal on one computer, and some of its checks have not run yet. M3 is the first one that you can use in a browser. M5 is optional and has not started. The [build plan](docs/09-build-plan.md) lists the evidence each milestone needs before it counts as done.
 
 ## Get started
 
 ### Try the chapter exercises
 
-Eight exercises are ready. Chapters 1 to 3 need no code. Chapters 4 to 8 run the application.
+Nine exercises are ready. Chapters 1 to 3 need no code. Chapters 4 to 9 run the application.
 
 - [Chapter 1](chapters/ch01/README.md): write the purpose, map who decides, and turn open questions into tasks.
 - [Chapter 2](chapters/ch02/README.md): study three invented cases and recommend what the team should do next.
@@ -146,6 +147,7 @@ Eight exercises are ready. Chapters 1 to 3 need no code. Chapters 4 to 8 run the
 - [Chapter 6](chapters/ch06/README.md): decide what the assistant may do, then test the limits of an approval.
 - [Chapter 7](chapters/ch07/README.md): ask whether it is correct, usable, and useful, and say which answers are missing.
 - [Chapter 8](chapters/ch08/README.md): show what is protected, what is not, and who must decide about the rest.
+- [Chapter 9](chapters/ch09/README.md): stop parts of the application on purpose, and show that the work can continue.
 
 Each one has blank templates and Arjun's completed version. The Chapter 3 demo is a single page with invented records. It is not the application.
 
@@ -168,7 +170,9 @@ asteria evidence REQ-103 --as nina
 
 The result shows which record was used, which two were left out and why, and what is still missing.
 
-To use the pages, run `asteria web` and open <http://127.0.0.1:8000>. [Chapter 5](chapters/ch05/README.md#part-b-use-the-first-version) has two journeys to follow.
+To use the pages, run `asteria web` and open <http://127.0.0.1:8000>. [Chapter 5](chapters/ch05/README.md#part-b-use-the-first-version) has two journeys to follow. `asteria status` shows whether the documents were checked.
+
+To run it in containers instead, follow [Chapter 9](chapters/ch09/README.md#1-start-the-packaged-version).
 
 ### Evaluate it
 
@@ -197,12 +201,12 @@ Then follow [START_HERE.md](START_HERE.md), which has prompts ready to copy. The
 | [6](chapters/ch06/README.md) | When AI Can Act — Set Limits on Agents | Simulated action with human approval |
 | [7](chapters/ch07/README.md) | A Good Demo Is Not Enough — Prove the System Works | Evaluation runner and scorecard |
 | [8](chapters/ch08/README.md) | Trust Has Boundaries — Security, Compliance, and Human Control | Permission tests, threat model, and review pack |
-| 9 | The First Production Incident — Deploy, Observe, and Recover | Release rehearsal and recovery runbook |
+| [9](chapters/ch09/README.md) | The First Production Incident — Deploy, Observe, and Recover | Release rehearsal, measurements, and recovery runbook |
 | 10 | Nobody Uses It — Turn Delivery into Adoption | Usage events and outcome review |
 | 11 | Leave Without Leaving a Dependency — Handoff and Reuse | Maintainer exercise, backup and restore |
 | 12 | Your Next Engagement — Demonstrate Your Readiness | Portfolio guide and first-engagement plan |
 
-The material for Chapters 1 to 8 is ready to try. The other outputs are planned. Each chapter will get a Git tag after its material has been built and checked. The [full chapter map](docs/02-chapter-map.md) has the details.
+The material for Chapters 1 to 9 is ready to try. The other outputs are planned. Each chapter will get a Git tag after its material has been built and checked. The [full chapter map](docs/02-chapter-map.md) has the details.
 
 ## Documentation
 

@@ -1,0 +1,67 @@
+# Runs on invented data only. It has no secrets and cannot publish or deploy anything.
+name: checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      db:
+        image: docker.io/library/postgres:17.5@sha256:aadf2c0696f5ef357aa7a68da995137f0cf17bad0bf6e1f17de06ae5c769b302
+        env:
+          POSTGRES_USER: asteria
+          POSTGRES_DB: asteria
+          # Not a secret: this database holds invented data and disappears after the run.
+          POSTGRES_PASSWORD: only-for-this-run
+        ports: ["127.0.0.1:55432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U asteria" --health-interval 2s --health-retries 20
+    env:
+      ASTERIA_DB_PASSWORD: only-for-this-run
+    steps:
+      # Actions are pinned to a commit, because a tag can be moved.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.13"
+      - run: python -m pip install --require-hashes -r requirements.lock
+      - run: python -m pip install --no-deps -e .
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: mypy
+      - run: pytest
+      - run: python evaluations/run.py --name ci
+
+  container:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      ASTERIA_DB_PASSWORD: only-for-this-run
+      ASTERIA_REVISION: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.13"
+      - run: python -m pip install --require-hashes -r requirements.lock
+      - run: docker compose --profile app up -d --wait --build
+      - run: docker compose --profile app exec -T app python -m asteria.cli sync
+      - run: python operations/journey.py --write
+      - if: failure()
+        run: docker compose --profile app logs app setup

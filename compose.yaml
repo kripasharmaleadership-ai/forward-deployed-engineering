@@ -1,7 +1,8 @@
-# A local PostgreSQL server for invented data. Only your own computer can reach it.
+# PostgreSQL, and the application if you ask for it with `--profile app`.
+# Only your own computer can reach them. Use invented data only.
 services:
   db:
-    image: postgres:17.5
+    image: docker.io/library/postgres:17.5@sha256:aadf2c0696f5ef357aa7a68da995137f0cf17bad0bf6e1f17de06ae5c769b302
     environment:
       POSTGRES_USER: ${ASTERIA_DB_USER:-asteria}
       POSTGRES_DB: ${ASTERIA_DB_NAME:-asteria}
@@ -11,10 +12,54 @@ services:
     volumes:
       - asteria-db:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
       interval: 2s
       timeout: 3s
       retries: 20
+
+  # Runs once and stops. The application starts only if this succeeds.
+  setup: &app
+    profiles: [app]
+    image: localhost/asteria:${ASTERIA_TAG:-practice}
+    build:
+      context: .
+      args:
+        REVISION: ${ASTERIA_REVISION:-unknown}
+    command: [setup]
+    environment:
+      ASTERIA_DB_HOST: db
+      ASTERIA_DB_PORT: "5432"
+      ASTERIA_DB_USER: ${ASTERIA_DB_USER:-asteria}
+      ASTERIA_DB_NAME: ${ASTERIA_DB_NAME:-asteria}
+      ASTERIA_DB_PASSWORD: ${ASTERIA_DB_PASSWORD:?Set ASTERIA_DB_PASSWORD in .env}
+      ASTERIA_TELEMETRY: ${ASTERIA_TELEMETRY:-off}
+      ASTERIA_DRAFT_DELAY_MS: ${ASTERIA_DRAFT_DELAY_MS:-0}
+      ASTERIA_DRAFT_DELAY_EVERY: ${ASTERIA_DRAFT_DELAY_EVERY:-20}
+    depends_on:
+      db:
+        condition: service_healthy
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+  app:
+    <<: *app
+    command: [web]
+    ports:
+      - "127.0.0.1:${ASTERIA_WEB_PORT:-8000}:8000"
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    # A failed check is shown, and nothing restarts. A restart cannot repair a database or a source.
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health/ready', timeout=4)"
+      interval: 5s
+      timeout: 6s
+      retries: 6
 
 volumes:
   asteria-db:

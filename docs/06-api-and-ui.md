@@ -15,7 +15,7 @@ Implement `/api/v1` routes and document actual examples in generated OpenAPI and
 | GET /packets/{id}/export | Download escaped HTML or JSON packet | Same access as view; safe attachment filename |
 | GET /sources/{id}/excerpts/{excerpt_id} | Exact cited passage | Team permission and snapshot/version |
 | GET /health/live | Process liveness | No secrets or internal errors |
-| GET /health/ready | Database/config readiness | Sanitised failure state |
+| GET /health/ready | Database/config readiness. It does not check the last import; `asteria status` does | Sanitised failure state |
 
 ### What was built, and why it differs
 

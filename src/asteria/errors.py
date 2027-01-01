@@ -131,6 +131,20 @@ class OutputValidationError(AsteriaError):
         self.reason = reason
 
 
+class DatabaseUnavailableError(AsteriaError):
+    """The database did not answer. An action that was running may or may not have been saved."""
+
+    code = "DATABASE_UNAVAILABLE"
+    next_action = (
+        "Wait, then reload the page and check what was saved before you repeat an action. "
+        "If it continues, contact support with this reference."
+    )
+    retryable = True
+
+    def __init__(self) -> None:
+        super().__init__("The database did not answer.")
+
+
 class SyncConflictError(AsteriaError):
     code = "SYNC_CONFLICT"
     next_action = "Wait for the other import to finish, then run the import again."
@@ -152,6 +166,12 @@ class SourceUnavailableError(SourceError):
     code = "SOURCE_UNAVAILABLE"
     next_action = "Evidence already stored is safe. Try again later."
     retryable = True
+
+
+class SourceTimeoutError(SourceUnavailableError):
+    """We stopped waiting. This says nothing about whether a document exists."""
+
+    code = "SOURCE_TIMEOUT"
 
 
 class SourceDeniedError(SourceError):

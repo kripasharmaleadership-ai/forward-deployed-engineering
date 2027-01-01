@@ -19,6 +19,7 @@ def open_engine(url: URL) -> Engine:
         url,
         # Without this, times arrive in the time zone of the computer that runs the database.
         connect_args={"connect_timeout": 5, "options": "-c timezone=UTC"},
+        pool_pre_ping=True,  # After a restart, replace old connections before anyone uses them.
         hide_parameters=True,  # Error messages must not contain notes or source text.
     )
 

@@ -26,6 +26,7 @@ from asteria.storage.tables import (
     SourceVersionRow,
     SyncStateRow,
 )
+from asteria.telemetry import step
 
 ALL_TEAMS = "all-teams"  # Policies are shared with every team.
 EVIDENCE_ROLES = {Role.ANALYST, Role.REVIEWER}
@@ -177,6 +178,16 @@ class EvidenceService:
         teams: list[str],
         row: RequestRow,
         excluded_by_hand: Mapping[str, str] | None = None,
+    ) -> EvidenceView:
+        with step("evidence.assess"):
+            return self._view(session, teams, row, excluded_by_hand)
+
+    def _view(
+        self,
+        session: Session,
+        teams: list[str],
+        row: RequestRow,
+        excluded_by_hand: Mapping[str, str] | None,
     ) -> EvidenceView:
         state = session.get(SyncStateRow, self._source)
         checked = state is not None and state.last_result == "SUCCEEDED"

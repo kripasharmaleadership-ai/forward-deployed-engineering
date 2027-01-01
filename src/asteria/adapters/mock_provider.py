@@ -3,7 +3,9 @@
 It gives the same answer every time. It shows that the workflow works, not that a model is good.
 """
 
+import itertools
 import json
+import time
 from collections.abc import Iterable
 from datetime import date
 from typing import Any
@@ -21,6 +23,22 @@ class MockProvider:
     def generate(self, context: DraftContext) -> str:
         claims = [_received(context), _service(context), _policy(context)]
         return json.dumps({"claims": [c for c in claims if c]})
+
+
+class DelayedMock(MockProvider):
+    """The same template, but every n-th draft takes longer. This is not how a real model waits."""
+
+    mode = "mock-delayed"
+
+    def __init__(self, seconds: float, every: int) -> None:
+        self._seconds = seconds
+        self._every = every
+        self._calls = itertools.count(1)
+
+    def generate(self, context: DraftContext) -> str:
+        if next(self._calls) % self._every == 0:
+            time.sleep(self._seconds)
+        return super().generate(context)
 
 
 def _received(context: DraftContext) -> dict[str, Any] | None:

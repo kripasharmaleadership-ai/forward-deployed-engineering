@@ -14,6 +14,7 @@ from sqlalchemy import Engine, func, select, update
 from sqlalchemy.orm import Session
 
 from asteria.adapters.provider import DraftProvider
+from asteria.deadline import DeadlinePassed, within
 from asteria.domain.draft import check_claims, check_draft, context_for
 from asteria.domain.evidence import EXCLUDED_BY_HAND, GapKind
 from asteria.domain.models import DocumentType, Role
@@ -38,6 +39,7 @@ from asteria.errors import (
     NotEvidenceError,
     NotFoundError,
     OutputValidationError,
+    ProviderUnavailableError,
     RevisionConflictError,
     SourceNotCheckedError,
 )
@@ -51,8 +53,10 @@ from asteria.storage.tables import (
     RequestRow,
     ReviewRow,
 )
+from asteria.telemetry import step
 
 MAX_TEXT = 2000
+DRAFT_LIMIT = 5.0  # seconds. Chosen for practice. A live model needs its own value.
 WITHHELD = "The details are no longer available to you."
 
 
@@ -169,10 +173,17 @@ class RequestPage(BaseModel):
 
 
 class PacketService:
-    def __init__(self, engine: Engine, evidence: EvidenceService, provider: DraftProvider) -> None:
+    def __init__(
+        self,
+        engine: Engine,
+        evidence: EvidenceService,
+        provider: DraftProvider,
+        draft_limit: float = DRAFT_LIMIT,
+    ) -> None:
         self._engine = engine
         self._evidence = evidence
         self._provider = provider
+        self._draft_limit = draft_limit
 
     # Reading
 
@@ -321,8 +332,8 @@ class PacketService:
 
         # No lock is held while the provider works.
         try:
-            claims = check_draft(self._provider.generate(context_for(snapshot)), snapshot)
-            with Session(self._engine) as session, session.begin():
+            claims = check_draft(self._generate(snapshot), snapshot)
+            with step("draft.save"), Session(self._engine) as session, session.begin():
                 access = self._evidence.authorise(session, principal_id, request_id, lock=True)
                 require(access, Role.ANALYST)
                 done = repeated(session, access, "draft", request_id, key, payload, Outcome)
@@ -345,6 +356,18 @@ class PacketService:
                 access = replace(access, request=session.get_one(RequestRow, request_id))
                 audit(session, access, "DRAFT_PREPARED", None, result="FAILED")
             raise
+
+    def _generate(self, snapshot: Snapshot) -> str:
+        """Ask once. If the answer is late, it is thrown away and nothing is saved."""
+        with step("draft.generate", provider_mode=self._provider.mode):
+            try:
+                return within(
+                    self._draft_limit, lambda: self._provider.generate(context_for(snapshot))
+                )
+            except DeadlinePassed:
+                raise ProviderUnavailableError("The draft took too long, so it was stopped.") from (
+                    None
+                )
 
     def save_note(
         self, principal_id: str, packet_id: str, *, expected_change: int, note: str
