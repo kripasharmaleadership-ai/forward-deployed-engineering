@@ -131,13 +131,13 @@ flowchart TD
     M7 --> M8[M8 Adoption and handoff]
 ```
 
-M0 to M4, M6, and M7 are built and tested on Windows. M7 is a rehearsal on one computer, and some of its checks have not run yet. M8 has started with the Chapter 10 material, but no person has taken part in a trial. M3 is the first one that you can use in a browser. M5 is optional and has not started. The [build plan](docs/09-build-plan.md) lists the evidence each milestone needs before it counts as done.
+M0 to M4, M6, and M7 are built and tested on Windows. M7 is a rehearsal on one computer, and some of its checks have not run yet. M8 has its material, but it is not complete: no person has taken part in a trial or a handoff. M3 is the first one that you can use in a browser. M5 is optional and has not started. The [build plan](docs/09-build-plan.md) lists the evidence each milestone needs before it counts as done.
 
 ## Get started
 
 ### Try the chapter exercises
 
-Ten exercises are ready. Chapters 1 to 3 need no code. Chapters 4 to 10 run the application.
+All twelve exercises are ready. Chapters 1 to 3 need no code. Chapters 4 to 11 run the application. In Chapter 12 that is optional.
 
 - [Chapter 1](chapters/ch01/README.md): write the purpose, map who decides, and turn open questions into tasks.
 - [Chapter 2](chapters/ch02/README.md): study three invented cases and recommend what the team should do next.
@@ -149,6 +149,8 @@ Ten exercises are ready. Chapters 1 to 3 need no code. Chapters 4 to 10 run the 
 - [Chapter 8](chapters/ch08/README.md): show what is protected, what is not, and who must decide about the rest.
 - [Chapter 9](chapters/ch09/README.md): stop parts of the application on purpose, and show that the work can continue.
 - [Chapter 10](chapters/ch10/README.md): find out why people work around the tool, and decide what your numbers allow you to say.
+- [Chapter 11](chapters/ch11/README.md): let another person recover and change the system, and watch without helping.
+- [Chapter 12](chapters/ch12/README.md): describe your work so that somebody can check it, and plan your first 90 days.
 
 Each one has blank templates and Arjun's completed version. The Chapter 3 demo is a single page with invented records. It is not the application.
 
@@ -204,10 +206,10 @@ Then follow [START_HERE.md](START_HERE.md), which has prompts ready to copy. The
 | [8](chapters/ch08/README.md) | Trust Has Boundaries — Security, Compliance, and Human Control | Permission tests, threat model, and review pack |
 | [9](chapters/ch09/README.md) | The First Production Incident — Deploy, Observe, and Recover | Release rehearsal, measurements, and recovery runbook |
 | [10](chapters/ch10/README.md) | Nobody Uses It — Turn Delivery into Adoption | Adoption experiment, teaching guide, and outcome review |
-| 11 | Leave Without Leaving a Dependency — Handoff and Reuse | Maintainer exercise, backup and restore |
-| 12 | Your Next Engagement — Demonstrate Your Readiness | Portfolio guide and first-engagement plan |
+| [11](chapters/ch11/README.md) | Leave Without Leaving a Dependency — Handoff and Reuse | Maintainer exercise, open risks, and reuse decision |
+| [12](chapters/ch12/README.md) | Your Next Engagement — Demonstrate Your Readiness | Evidence register, portfolio guide, and first-engagement plan |
 
-The material for Chapters 1 to 10 is ready to try. The other outputs are planned. Each chapter will get a Git tag after its material has been built and checked. The [full chapter map](docs/02-chapter-map.md) has the details.
+The material for all chapters is ready to try. There are no Git tags yet. The [checkpoint list](docs/16-chapter-checkpoints.md) shows the commit for each chapter, and the [full chapter map](docs/02-chapter-map.md) has the details.
 
 ## Documentation
 
@@ -218,7 +220,7 @@ The material for Chapters 1 to 10 is ready to try. The other outputs are planned
 | Design | [Architecture](docs/04-architecture.md) · [AI behaviour](docs/07-ai-behaviour.md) · [Security](docs/08-security.md) · [Threat model](docs/threat-model.md) · [Design decisions](docs/decisions/README.md) |
 | Delivery | [Build plan](docs/09-build-plan.md) · [Testing and evaluation](docs/10-testing-and-evaluation.md) · [Evaluation results](evaluations/README.md) · [Deployment and operations](docs/11-deployment-and-operations.md) |
 | Working with others | [Discovery and handoff](docs/12-discovery-and-handoff.md) · [Author workflow](docs/13-author-workflow.md) |
-| Reference | [Official sources](docs/14-references.md) · [Project status](docs/15-project-status.md) |
+| Reference | [Official sources](docs/14-references.md) · [Project status](docs/15-project-status.md) · [Chapter checkpoints](docs/16-chapter-checkpoints.md) |
 | Building with Claude Code | [START_HERE.md](START_HERE.md) · [CLAUDE.md](CLAUDE.md) |
 
 ## Questions and corrections

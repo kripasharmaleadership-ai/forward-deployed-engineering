@@ -8,7 +8,7 @@ In containers, write `docker compose --profile app exec app python -m asteria.cl
 
 1. Write down the time **and the time zone**, and what the person could not do.
 2. Ask for the reference on their screen. Do not ask for a copy of the record.
-3. Run `asteria status` and `python operations/journey.py`. Neither changes any work.
+3. Run `asteria status` and `python operations/journey.py`. Neither changes any work. The journey makes one request that must be refused, so the list of refused attempts grows by one.
 4. Choose the section below. Write facts and guesses in separate lists.
 
 | Role | In the rehearsal | For a real service |
@@ -26,9 +26,9 @@ In containers, write `docker compose --profile app exec app python -m asteria.cl
 | Blocked | Submitting a packet that needs a document that we could not look for. Any statement that something is "missing today" |
 | Still works | Opening requests and packets, notes, reviews, and a packet whose evidence is already stored |
 | Check first | `asteria status`. Look for `NOT CHECKED` and its code |
-| Action | `SOURCE_UNAVAILABLE` or `SOURCE_TIMEOUT`: tell the source owner, then run `asteria sync` once. It already tries three times. `SOURCE_DENIED`: do not repeat it. `SOURCE_CONTENT_CONFLICT`: do not import again |
+| Action | `SOURCE_UNAVAILABLE` or `SOURCE_TIMEOUT`: tell the source owner, then run `asteria sync` once. It already tries three times. `SOURCE_DENIED`: do not repeat it. `SOURCE_CONTENT_CONFLICT` or `SOURCE_RESPONSE_INVALID`: do not import again. Tell the source owner. After the repair, check with `asteria sync --from-start` |
 | Do **not** | Restart the application. Remove the warning. Ask anyone for a "missing" document. Run `asteria reset` |
-| It is over when | `asteria status` says `checked`, the journey passes, and a saved draft still opens with its note |
+| It is over when | `asteria status` says `checked`, the journey passes, and a saved draft still opens with its note. After a wrong document, a normal import is not enough: it reads only new pages, and can say `checked` while the source is [still wrong](../../ch11/worked-example/open-risks-and-exit.md#r1-checked-can-hide-a-source-that-is-still-broken) |
 | Ask for help when | A second import fails, or the code is not in this table |
 
 > The last check of the documents did not finish. Please do not treat the saved evidence as checked today. We are looking at the import, and we are checking that your saved work is unchanged. We will write again at [time and time zone].

@@ -17,7 +17,7 @@ Source of titles: approved opening pages and contents Word document, read on 30 
 | 11 | Leave Without Leaving a Dependency — Handoff and Reuse | Maintainer rehearsal, backup/restore, regression and ownership records | book-v1-ch11 |
 | 12 | Your Next Engagement — Demonstrate Your Readiness | Truthful portfolio guide and first-engagement plan | book-v1-ch12 |
 
-Tags above are proposed names, not existing releases. Create only after the matching code and docs are tested. Do not fabricate a historical sequence from a finished codebase. A docs-only checkpoint is appropriate for Chapters 1–3. Each tag must have prerequisites, actual setup commands, fixture version, expected output, known limits, and a commit identifier.
+Tags above are proposed names, not existing releases. The [checkpoint list](16-chapter-checkpoints.md) has the commits. Create only after the matching code and docs are tested. Do not fabricate a historical sequence from a finished codebase. A docs-only checkpoint is appropriate for Chapters 1–3. Each tag must have prerequisites, actual setup commands, fixture version, expected output, known limits, and a commit identifier.
 
 ## Chapter 2 section alignment
 

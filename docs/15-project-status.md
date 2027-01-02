@@ -1,7 +1,7 @@
 # Project status — update after every milestone
 
 Last update: 2 January 2027.
-Current state: M0 TO M4 AND M6 BUILT AND TESTED LOCALLY, IN MOCK MODE. M7 REHEARSED LOCALLY, WITH CHECKS STILL OPEN. M8 STARTED: MATERIAL ONLY, NO TRIAL WITH PEOPLE.
+Current state: M0 TO M4 AND M6 BUILT AND TESTED LOCALLY, IN MOCK MODE. M7 REHEARSED LOCALLY, WITH CHECKS STILL OPEN. M8 MATERIAL BUILT FOR CHAPTERS 10 TO 12. M8 IS NOT COMPLETE: NO TRIAL OR HANDOFF WITH PEOPLE.
 
 ## What exists
 
@@ -27,6 +27,10 @@ The Chapter 9 exercise is in `chapters/ch09`. It has a release manifest, a deplo
 
 The Chapter 10 exercise is in `chapters/ch10`. It has an adoption experiment, a teaching guide, a friction log, a measurement dictionary, an outcome review, and three proposed changes. **The outcome review says NOT RUN, because nobody has taken part.** Invented examples are in separate files that say so. See the [author handoff](author-handoffs/ch10.md).
 
+The Chapter 11 exercise is in `chapters/ch11`. It has a task sheet for a maintainer, a separate guide for the observer, a maintenance register, a reuse decision on paper, and a list of open risks. **Nobody has accepted the project, and no independent person has done the exercise.** See the [author handoff](author-handoffs/ch11.md).
+
+The Chapter 12 exercise is in `chapters/ch12`. It has an evidence register, a case study with an empty part for the reader, interview practice, and a plan for the first 90 days. No reader has tried it yet. See the [author handoff](author-handoffs/ch12.md).
+
 The code in `src/asteria` can import invented documents from a synthetic service, choose a policy version, and show the evidence and gaps for a request. An analyst can prepare, submit, and correct a packet, and a reviewer can return it or finish the review. This works in the browser and through an API on one computer. A fixed template writes the drafts.
 
 An analyst can also prepare a follow-up for a gap, approve its exact text, and record it in a local queue. This is a simulation and sends nothing.
@@ -37,7 +41,7 @@ Chapter 4 settled the partial-packet question: a reviewer accepts a packet with 
 
 ## What does not yet exist
 
-No sign-in, AI model, agent, real message, connection to a real source, release tag, or hosted demo exists. The performance measurements describe one computer and invented work. No alert, regular backup, or support arrangement exists. The history of actions can be changed by anyone with database access. No independent reader has followed the setup.
+No sign-in, AI model, agent, real message, connection to a real source, release tag, or hosted demo exists. The performance measurements describe one computer and invented work. No alert, regular backup, or support arrangement exists. The history of actions can be changed by anyone with database access. No independent reader has followed the setup. One fault is known and open: a normal import can say `checked` while the source is still broken. See [R1](../chapters/ch11/worked-example/open-risks-and-exit.md#r1-checked-can-hide-a-source-that-is-still-broken).
 
 ## Milestone ledger
 
@@ -51,7 +55,7 @@ No sign-in, AI model, agent, real message, connection to a real source, release 
 | M5 Optional live adapter | NOT STARTED | Needs explicit live trial authorisation |
 | M6 Simulated actions | DONE for the local simulation. No agent has been compared with it | [Action evidence](../chapters/ch06/worked-example/action-evidence.md), [scorecard](../evaluations/reports/m6-run.md) |
 | M7 Operations rehearsal | PARTLY DONE. Containers, health, timing records, load, outages, rollback of source code, and restore were rehearsed with Podman on Windows. The [first GitHub Actions run](https://github.com/kripasharmaleadership-ai/forward-deployed-engineering/actions/runs/53167656921) passed on commit `1879120`, with Docker on Linux. NOT RUN: rollback between two images, macOS, a second person following the runbook | [Rehearsal report](../chapters/ch09/worked-example/rehearsal-report.md), [recovery evidence](../chapters/ch09/worked-example/recovery-evidence.md), [performance report](../chapters/ch09/worked-example/performance-report.md), [scorecard](../evaluations/reports/ch09-run.md) |
-| M8 Adoption/handoff | STARTED. Chapter 10 material and the calculation exist. NOT RUN: teaching, comparison, or trial with people. NOT STARTED: maintainer exercise and portfolio (Chapters 11 and 12) | [Outcome review, NOT RUN](../chapters/ch10/worked-example/outcome-review.md) |
+| M8 Adoption/handoff | PARTLY DONE. The material for Chapters 10 to 12 and the [checkpoint list](16-chapter-checkpoints.md) exist. NOT RUN: teaching, comparison, or trial with people; the maintainer exercise by another person. So "another operator can follow instructions" is not shown | [Outcome review, NOT RUN](../chapters/ch10/worked-example/outcome-review.md), [acceptance, NOT RUN](../chapters/ch11/worked-example/handoff-acceptance.md), [open risks](../chapters/ch11/worked-example/open-risks-and-exit.md), [evidence register](../chapters/ch12/worked-example/evidence-register.md) |
 
 ## Scenarios and acceptance criteria covered
 
@@ -83,7 +87,7 @@ Licence: MIT for all code, documentation and synthetic data in this repository. 
 
 Decided on 31 December 2026: nobody reviews a packet that they submitted; the change that is saved first wins when access is removed; refused attempts are recorded without content. See decisions [0015](decisions/0015-another-person-reviews.md) to [0017](decisions/0017-record-refusals-without-content.md).
 
-Not decided: the security reviewer; the owner and period for each copy of the data, including timing records and backups; the database log setting; who watches the service and answers; how much work may be lost and how long recovery may take.
+Not decided: the security reviewer; the owner and period for each copy of the data, including timing records and backups; the database log setting; who watches the service and answers; how much work may be lost and how long recovery may take; how old a check of the source may be; who maintains the project, and who is the backup; whether to create Git tags.
 
 Deferred: live provider budget/model, hosted infrastructure and identity, external reporting contact. Local mock milestones can proceed without these.
 
@@ -109,10 +113,12 @@ Fictional evidence-preparation workflow; no claims/clinical decisions; Python/Fa
 
 **2 January 2027, Chapter 10 adoption material (M8 started).** Built on commit `1879120`. Windows 11, Python 3.13.1 and 3.12.5, PostgreSQL 17.5. No change to the application, no migration, and no new packages. Added `evaluations/outcomes.py`, which counts a task sheet, and 20 tests for it. 294 tests pass on 3.13, and the new ones also on 3.12. The builders followed the four teaching tasks and found three things, for example that a reviewer cannot see that a draft exists. Three changes are [proposed](../chapters/ch10/worked-example/proposed-changes.md), and none is built. The first GitHub Actions run on `1879120` passed, so the Chapter 9 pages were corrected. NOT RUN: teaching, comparison, or trial with people, because there are no participants; macOS; screen readers. See the [author handoff](author-handoffs/ch10.md). Next: name the workflow owner, and run the Chapter 7 comparison with four people.
 
+**2 January 2027, Chapters 11 and 12 (M8 material).** Built on commit `8f17949`. Windows 11, Python 3.13.1, PostgreSQL 17.5. No change to the application, no migration, and no new packages. A fresh copy of `8f17949` was installed and evaluated: PROCEED, 294 tests, see the [scorecard](../evaluations/reports/ch12-clone.md). GitHub Actions also passed for that commit. The builders tried three source failures for the maintainer exercise, and found [R1](../chapters/ch11/worked-example/open-risks-and-exit.md#r1-checked-can-hide-a-source-that-is-still-broken). It is not corrected. The Chapter 9 runbook now has the missing error code. NOT RUN: every exercise that needs another person, the purchasing cases, the small change P2, rollback between images, macOS. Reason: no participants, and no agreed scope for a change. See the handoffs for [Chapter 11](author-handoffs/ch11.md) and [Chapter 12](author-handoffs/ch12.md). Next: one person who did not build the application does the maintainer exercise.
+
 ## Session log template
 
 Date; requested milestone; environment; files changed; actual commands/results; acceptance IDs checked; tests not run and why; decisions/ADRs; deviations; known defects; next step; author handoff path; commit ID if available.
 
 ## Book continuity
 
-Chapters 1 to 10 are drafted in the authoring conversation. Corrections for Chapter 10 are in its [author handoff](author-handoffs/ch10.md). Chapters 11–12 will be written later against verified implementation evidence. Preserve chapter titles and the story's distinction between observations, hypotheses and demonstrated outcomes. Code generation does not authorise manuscript rewrites.
+All twelve chapters are drafted in the authoring conversation. The newest corrections are in the handoffs for [Chapter 11](author-handoffs/ch11.md) and [Chapter 12](author-handoffs/ch12.md). Preserve chapter titles and the story's distinction between observations, hypotheses and demonstrated outcomes. Code generation does not authorise manuscript rewrites.

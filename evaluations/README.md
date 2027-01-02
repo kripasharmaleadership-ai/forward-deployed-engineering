@@ -32,6 +32,7 @@ This takes about a minute. It uses a temporary database, so your practice packet
 | [reports/ch08-first-run.md](reports/ch08-first-run.md) | Two new cases about access, before any change to the code. One did not match. The tests were not part of this run |
 | [reports/ch08-second-run.md](reports/ch08-second-run.md) | The scorecard after the corrections, with SEC01 to SEC07 |
 | [reports/ch09-run.md](reports/ch09-run.md) | The scorecard for the rehearsed release, with OPS01 to OPS05 |
+| [reports/ch12-clone.md](reports/ch12-clone.md) | The same checks from a fresh copy of commit `8f17949`, after Chapter 10 |
 | [reports/release-recommendation.md](reports/release-recommendation.md) | What the results allow us to do next |
 
 ## What it cannot tell you

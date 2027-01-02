@@ -57,8 +57,12 @@ Define eligible user/task population and observation window. Record attempted ta
 
 ## Handoff rehearsal template
 
+The templates, a task sheet, and an observer guide are in [Chapter 11](../chapters/ch11/README.md). No independent person has done the exercise.
+
 Maintainer; environment/commit; exercise; instructions used; actions observed; recovery verified; questions requiring original author; missing documentation; remaining risk; owner/date. Exercises: source unavailable; rotate a development secret without disclosing it; restore backup; change a policy fixture and run regression; reject an unauthorised source; roll back an application version.
 
 ## Portfolio template
+
+The templates and worked examples are in [Chapter 12](../chapters/ch12/README.md).
 
 Problem; scope; your actual contribution; architecture; trade-offs; tested evidence; failures corrected; limitations; what remains simulated; next learning step. Never describe fictional cases as customer experience or claim production scale from a local demonstration.
