@@ -22,6 +22,7 @@ This takes about a minute. It uses a temporary database, so your practice packet
 | [workflow.py](workflow.py) | Performs the workflow cases through the public API |
 | [criteria.json](criteria.json) | Which tests show each requirement |
 | [heldout-template.json](heldout-template.json) | A blank form for cases that the developers have not seen |
+| [outcomes.py](outcomes.py) | Counts a small task sheet for [Chapter 10](../chapters/ch10/README.md). It is not part of the scorecard |
 | [rubric.md](rubric.md) | Questions for a person who reviews packets |
 | [reports/m4-first-run.md](reports/m4-first-run.md) | The first scorecard, before any correction |
 | [reports/m4-second-run.md](reports/m4-second-run.md) | The scorecard after the corrections |

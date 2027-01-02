@@ -131,13 +131,13 @@ flowchart TD
     M7 --> M8[M8 Adoption and handoff]
 ```
 
-M0 to M4, M6, and M7 are built and tested on Windows. M7 is a rehearsal on one computer, and some of its checks have not run yet. M3 is the first one that you can use in a browser. M5 is optional and has not started. The [build plan](docs/09-build-plan.md) lists the evidence each milestone needs before it counts as done.
+M0 to M4, M6, and M7 are built and tested on Windows. M7 is a rehearsal on one computer, and some of its checks have not run yet. M8 has started with the Chapter 10 material, but no person has taken part in a trial. M3 is the first one that you can use in a browser. M5 is optional and has not started. The [build plan](docs/09-build-plan.md) lists the evidence each milestone needs before it counts as done.
 
 ## Get started
 
 ### Try the chapter exercises
 
-Nine exercises are ready. Chapters 1 to 3 need no code. Chapters 4 to 9 run the application.
+Ten exercises are ready. Chapters 1 to 3 need no code. Chapters 4 to 10 run the application.
 
 - [Chapter 1](chapters/ch01/README.md): write the purpose, map who decides, and turn open questions into tasks.
 - [Chapter 2](chapters/ch02/README.md): study three invented cases and recommend what the team should do next.
@@ -148,6 +148,7 @@ Nine exercises are ready. Chapters 1 to 3 need no code. Chapters 4 to 9 run the 
 - [Chapter 7](chapters/ch07/README.md): ask whether it is correct, usable, and useful, and say which answers are missing.
 - [Chapter 8](chapters/ch08/README.md): show what is protected, what is not, and who must decide about the rest.
 - [Chapter 9](chapters/ch09/README.md): stop parts of the application on purpose, and show that the work can continue.
+- [Chapter 10](chapters/ch10/README.md): find out why people work around the tool, and decide what your numbers allow you to say.
 
 Each one has blank templates and Arjun's completed version. The Chapter 3 demo is a single page with invented records. It is not the application.
 
@@ -202,11 +203,11 @@ Then follow [START_HERE.md](START_HERE.md), which has prompts ready to copy. The
 | [7](chapters/ch07/README.md) | A Good Demo Is Not Enough — Prove the System Works | Evaluation runner and scorecard |
 | [8](chapters/ch08/README.md) | Trust Has Boundaries — Security, Compliance, and Human Control | Permission tests, threat model, and review pack |
 | [9](chapters/ch09/README.md) | The First Production Incident — Deploy, Observe, and Recover | Release rehearsal, measurements, and recovery runbook |
-| 10 | Nobody Uses It — Turn Delivery into Adoption | Usage events and outcome review |
+| [10](chapters/ch10/README.md) | Nobody Uses It — Turn Delivery into Adoption | Adoption experiment, teaching guide, and outcome review |
 | 11 | Leave Without Leaving a Dependency — Handoff and Reuse | Maintainer exercise, backup and restore |
 | 12 | Your Next Engagement — Demonstrate Your Readiness | Portfolio guide and first-engagement plan |
 
-The material for Chapters 1 to 9 is ready to try. The other outputs are planned. Each chapter will get a Git tag after its material has been built and checked. The [full chapter map](docs/02-chapter-map.md) has the details.
+The material for Chapters 1 to 10 is ready to try. The other outputs are planned. Each chapter will get a Git tag after its material has been built and checked. The [full chapter map](docs/02-chapter-map.md) has the details.
 
 ## Documentation
 

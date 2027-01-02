@@ -13,7 +13,7 @@ Source of titles: approved opening pages and contents Word document, read on 30 
 | 7 | A Good Demo Is Not Enough — Prove the System Works | Evaluation fixtures, runner, scorecard, release recommendation | book-v1-ch07 |
 | 8 | Trust Has Boundaries — Security, Compliance, and Human Control | Permission tests, threat model, review evidence | book-v1-ch08 |
 | 9 | The First Production Incident — Deploy, Observe, and Recover | Local release rehearsal, traces, load tests, recovery runbook | book-v1-ch09 |
-| 10 | Nobody Uses It — Turn Delivery into Adoption | Synthetic usage events, eligible-use denominator, outcome review | book-v1-ch10 |
+| 10 | Nobody Uses It — Turn Delivery into Adoption | Invented task sheet with an eligible-use denominator, teaching guide, friction log, outcome review | book-v1-ch10 |
 | 11 | Leave Without Leaving a Dependency — Handoff and Reuse | Maintainer rehearsal, backup/restore, regression and ownership records | book-v1-ch11 |
 | 12 | Your Next Engagement — Demonstrate Your Readiness | Truthful portfolio guide and first-engagement plan | book-v1-ch12 |
 

@@ -51,6 +51,8 @@ Problem; user; intended outcome; in-scope journey; non-goals; source permissions
 
 ## Adoption worksheet
 
+The templates and worked examples are in [Chapter 10](../chapters/ch10/README.md). No trial with people has run.
+
 Define eligible user/task population and observation window. Record attempted tasks, completed tasks, returned tasks, abandonment and reason where known. Separate task events from user counts. Synthetic telemetry can exercise the report but cannot prove adoption or financial value. Compare like cases and include changes in workload and staff experience.
 
 ## Handoff rehearsal template

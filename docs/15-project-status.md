@@ -1,7 +1,7 @@
 # Project status — update after every milestone
 
-Last update: 1 January 2027.
-Current state: M0 TO M4 AND M6 BUILT AND TESTED LOCALLY, IN MOCK MODE. M7 REHEARSED LOCALLY, WITH CHECKS STILL OPEN.
+Last update: 2 January 2027.
+Current state: M0 TO M4 AND M6 BUILT AND TESTED LOCALLY, IN MOCK MODE. M7 REHEARSED LOCALLY, WITH CHECKS STILL OPEN. M8 STARTED: MATERIAL ONLY, NO TRIAL WITH PEOPLE.
 
 ## What exists
 
@@ -24,6 +24,8 @@ The Chapter 7 exercise is in `chapters/ch07`. It has an evaluation plan, a resul
 The Chapter 8 exercise is in `chapters/ch08`. It has a trust map, a permission matrix, a data register, a responsibility map, a decision log, security evidence, and a review record. **The review record is blank, because nobody has reviewed the project.** No reader has tried the exercise yet. See the [author handoff](author-handoffs/ch08.md).
 
 The Chapter 9 exercise is in `chapters/ch09`. It has a release manifest, a deployment map, a checklist, a telemetry contract, a load test plan, measurements, a runbook, a rehearsal report, and recovery evidence. **Nobody except the builders has followed the runbook.** See the [author handoff](author-handoffs/ch09.md).
+
+The Chapter 10 exercise is in `chapters/ch10`. It has an adoption experiment, a teaching guide, a friction log, a measurement dictionary, an outcome review, and three proposed changes. **The outcome review says NOT RUN, because nobody has taken part.** Invented examples are in separate files that say so. See the [author handoff](author-handoffs/ch10.md).
 
 The code in `src/asteria` can import invented documents from a synthetic service, choose a policy version, and show the evidence and gaps for a request. An analyst can prepare, submit, and correct a packet, and a reviewer can return it or finish the review. This works in the browser and through an API on one computer. A fixed template writes the drafts.
 
@@ -48,8 +50,8 @@ No sign-in, AI model, agent, real message, connection to a real source, release 
 | M4 Evaluation/boundaries | DONE for the mock. Held-out cases, human review, and an independent security review were NOT RUN | [Scorecard](../evaluations/reports/m4-second-run.md), [recommendation](../evaluations/reports/release-recommendation.md), [threat model](threat-model.md) |
 | M5 Optional live adapter | NOT STARTED | Needs explicit live trial authorisation |
 | M6 Simulated actions | DONE for the local simulation. No agent has been compared with it | [Action evidence](../chapters/ch06/worked-example/action-evidence.md), [scorecard](../evaluations/reports/m6-run.md) |
-| M7 Operations rehearsal | PARTLY DONE. Containers, health, timing records, load, outages, rollback of source code, and restore were rehearsed with Podman on Windows. NOT RUN: GitHub Actions, Docker Engine, rollback between two images | [Rehearsal report](../chapters/ch09/worked-example/rehearsal-report.md), [recovery evidence](../chapters/ch09/worked-example/recovery-evidence.md), [performance report](../chapters/ch09/worked-example/performance-report.md), [scorecard](../evaluations/reports/ch09-run.md) |
-| M8 Adoption/handoff | NOT STARTED | None |
+| M7 Operations rehearsal | PARTLY DONE. Containers, health, timing records, load, outages, rollback of source code, and restore were rehearsed with Podman on Windows. The [first GitHub Actions run](https://github.com/kripasharmaleadership-ai/forward-deployed-engineering/actions/runs/53167656921) passed on commit `1879120`, with Docker on Linux. NOT RUN: rollback between two images, macOS, a second person following the runbook | [Rehearsal report](../chapters/ch09/worked-example/rehearsal-report.md), [recovery evidence](../chapters/ch09/worked-example/recovery-evidence.md), [performance report](../chapters/ch09/worked-example/performance-report.md), [scorecard](../evaluations/reports/ch09-run.md) |
+| M8 Adoption/handoff | STARTED. Chapter 10 material and the calculation exist. NOT RUN: teaching, comparison, or trial with people. NOT STARTED: maintainer exercise and portfolio (Chapters 11 and 12) | [Outcome review, NOT RUN](../chapters/ch10/worked-example/outcome-review.md) |
 
 ## Scenarios and acceptance criteria covered
 
@@ -105,10 +107,12 @@ Fictional evidence-preparation workflow; no claims/clinical decisions; Python/Fa
 
 **1 January 2027, Chapter 9 operations rehearsal (M7).** Built on commit `8a3df74`. Windows 11, Python 3.13.1 and 3.12.5, PostgreSQL 17.5, Podman 5.8.5, k6 2.4.0, Microsoft Edge. The container setup ran for the first time. New packages: `opentelemetry-sdk` and `opentelemetry-semantic-conventions`. No migration. Before the code was changed, a database restart made 5 of 8 requests fail while `/health/ready` was green. It was corrected, and 274 tests now pass. Design records 0018 to 0021 added. The database log finding is still open. NOT RUN: GitHub Actions, Docker Engine, rollback between images, a second person following the runbook, independent security review, live model, macOS, Linux. See the [author handoff](author-handoffs/ch09.md). Next: commit and see the first GitHub Actions run, name owners for the open decisions, and prepare Chapter 10.
 
+**2 January 2027, Chapter 10 adoption material (M8 started).** Built on commit `1879120`. Windows 11, Python 3.13.1 and 3.12.5, PostgreSQL 17.5. No change to the application, no migration, and no new packages. Added `evaluations/outcomes.py`, which counts a task sheet, and 20 tests for it. 294 tests pass on 3.13, and the new ones also on 3.12. The builders followed the four teaching tasks and found three things, for example that a reviewer cannot see that a draft exists. Three changes are [proposed](../chapters/ch10/worked-example/proposed-changes.md), and none is built. The first GitHub Actions run on `1879120` passed, so the Chapter 9 pages were corrected. NOT RUN: teaching, comparison, or trial with people, because there are no participants; macOS; screen readers. See the [author handoff](author-handoffs/ch10.md). Next: name the workflow owner, and run the Chapter 7 comparison with four people.
+
 ## Session log template
 
 Date; requested milestone; environment; files changed; actual commands/results; acceptance IDs checked; tests not run and why; decisions/ADRs; deviations; known defects; next step; author handoff path; commit ID if available.
 
 ## Book continuity
 
-Chapters 1 to 9 are drafted in the authoring conversation. Corrections for Chapter 9 are in its [author handoff](author-handoffs/ch09.md). Chapters 10–12 will be written later against verified implementation evidence. Preserve chapter titles and the story's distinction between observations, hypotheses and demonstrated outcomes. Code generation does not authorise manuscript rewrites.
+Chapters 1 to 10 are drafted in the authoring conversation. Corrections for Chapter 10 are in its [author handoff](author-handoffs/ch10.md). Chapters 11–12 will be written later against verified implementation evidence. Preserve chapter titles and the story's distinction between observations, hypotheses and demonstrated outcomes. Code generation does not authorise manuscript rewrites.
